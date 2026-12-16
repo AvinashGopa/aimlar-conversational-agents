@@ -1,0 +1,281 @@
+{
+  "id": "aimlarCs1Tools01",
+  "name": "CS1 · Evidence Scout · tools sub-workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "tool",
+              "type": "string"
+            },
+            {
+              "name": "query",
+              "type": "any"
+            },
+            {
+              "name": "from_year",
+              "type": "any"
+            },
+            {
+              "name": "to_year",
+              "type": "any"
+            },
+            {
+              "name": "n",
+              "type": "any"
+            },
+            {
+              "name": "work_id",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "9cc5a95f-8c37-50a3-9168-e8ea47ee2ca7",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the OpenAlex request for one tool call (search_papers or read_abstract).\n// Same rules as search_papers / read_abstract in scripts/s2_code.py.\nconst a = $input.first().json;\nconst OPENALEX = 'https://api.openalex.org/works';\nconst CC_LICENCES = 'cc-by|cc-by-sa|cc-by-nc|cc-by-nc-sa|cc-by-nd|cc-by-nc-nd|cc0';\nconst asYear = v => { const y = parseInt(String(v ?? '').slice(0, 4), 10); return Number.isFinite(y) && y > 1000 ? y : null; };\n\nif (a.tool === 'search_papers') {\n  const query = String(a.query ?? '').trim();\n  if (!query) return [{ json: { ok: false, tool: a.tool, error: 'give search words in query' } }];\n  const n = Math.max(1, Math.min(parseInt(a.n, 10) || 5, 8));          // 1-8 results, default 5\n  const fy = asYear(a.from_year), ty = asYear(a.to_year);\n  let filter = `has_abstract:true,best_oa_location.license:${CC_LICENCES}`; // Creative Commons open access only\n  if (fy) filter += `,from_publication_date:${fy}-01-01`;\n  if (ty) filter += `,to_publication_date:${ty}-12-31`;\n  const select = 'id,title,publication_year,doi,cited_by_count,primary_location,best_oa_location,abstract_inverted_index';\n  const url = `${OPENALEX}?search=${encodeURIComponent(query)}&filter=${encodeURIComponent(filter)}&per-page=${n}&select=${select}`;\n  return [{ json: { ok: true, tool: a.tool, query, n, from_year: fy, to_year: ty, url } }];\n}\nif (a.tool === 'read_abstract') {\n  const m = String(a.work_id ?? '').match(/W\\d+/);\n  if (!m) return [{ json: { ok: false, tool: a.tool,\n    error: `'${a.work_id}' is not an OpenAlex work ID (they look like W2921169853)` } }];\n  return [{ json: { ok: true, tool: a.tool, work_id: m[0], url: `${OPENALEX}/${m[0]}` } }];\n}\nreturn [{ json: { ok: false, tool: a.tool, error: `unknown tool '${a.tool}'. Available: search_papers, read_abstract` } }];\n"
+      },
+      "id": "f5602852-da3a-5da9-9480-2c39b71a8ada",
+      "name": "Build OpenAlex request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "473f9f80-5fbb-516b-a558-16fa7c6d3288",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7daa59f6-cef1-56de-b875-a96935865ea9",
+      "name": "Valid request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "aimlar-course-n8n"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "8294a75c-de31-5060-ad8c-9932071de067",
+      "name": "OpenAlex API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn the OpenAlex answer into what the model sees (same fields as _slim / read_abstract in s2_code.py).\nconst req = $('Build OpenAlex request').first().json;\nconst data = $input.first().json;\nconst ABSTRACT_CHARS = 1800;                       // long abstracts are cut here to keep the context small\n\nfunction rebuildAbstract(inv) {                    // {\"Biochar\": [0], \"increased\": [1, 9], ...} -> running text\n  if (!inv) return '';\n  const pos = [];\n  for (const [word, where] of Object.entries(inv)) for (const p of where) pos.push([p, word]);\n  pos.sort((x, y) => x[0] - y[0]);\n  return pos.map(p => p[1]).join(' ').replace(/^(abstract|summary)[:.\\s]+/i, '').trim();\n}\nfunction slim(w) {\n  return { id: String(w.id || '').split('/').pop(), title: String(w.title || '').split(/\\s+/).join(' ').trim(),\n           year: w.publication_year ?? null, doi: String(w.doi || '').replace('https://doi.org/', ''),\n           venue: ((w.primary_location || {}).source || {}).display_name ?? null, cited_by: w.cited_by_count ?? null,\n           licence: (w.best_oa_location || {}).license ?? null, abstract: rebuildAbstract(w.abstract_inverted_index) };\n}\n\nif (req.tool === 'search_papers') {\n  if (!Array.isArray(data.results)) return [{ json: { error: `search_papers failed: ${JSON.stringify(data).slice(0, 200)}` } }];\n  const works = data.results.map(slim).map(({ abstract, ...meta }) => meta);   // no abstracts in a search result\n  if (!works.length) return [{ json: { results: [], note: 'no Creative Commons open-access works with an abstract matched' } }];\n  return works.map(w => ({ json: w }));            // one item per work = the list the Python tool returns\n}\n// read_abstract\nif (!data.id) return [{ json: { error: `work ${req.work_id} not found` } }];\nconst w = slim(data);\nif (!String(w.licence || '').startsWith('cc'))\n  return [{ json: { error: `${w.id} has no Creative Commons licence; its abstract is not used in this course` } }];\nlet ab = w.abstract || '';\nif (ab.length > ABSTRACT_CHARS) ab = ab.slice(0, ABSTRACT_CHARS).replace(/\\s+\\S*$/, '') + ' …';\nreturn [{ json: { id: w.id, title: w.title, year: w.year, abstract: ab } }];\n"
+      },
+      "id": "084fafea-b6e6-5f8c-be0d-fc8cd3d89961",
+      "name": "Slim record or rebuild abstract",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The request was not valid: send the error back to the model instead of calling OpenAlex.\nconst r = $input.first().json;\nreturn [{ json: { error: r.error } }];\n"
+      },
+      "id": "057964b9-b3c5-52ba-a5f7-6f4b9e584ee3",
+      "name": "Return error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Evidence Scout · the two tools\nThe agent's **search_papers** and **read_abstract** tools both run this sub-workflow. The AI Agent fills the inputs (`tool`, `query`, `n`, `work_id` ...), n8n runs the nodes left to right, and the **last node's output goes back to the model** as the tool result.\n\nSame rules as `scripts/s2_code.py`: only open-access works with a **Creative Commons licence** and an abstract; a generic User-Agent, **no e-mail** sent to OpenAlex; 1-8 results; abstracts cut at 1,800 characters.",
+        "height": 180,
+        "width": 1220,
+        "color": 5
+      },
+      "id": "9f7b82d9-6670-5333-817a-24e2e9537aa7",
+      "name": "Note: what this is",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -170
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1 · Inputs and request\n**When Executed by Another Workflow** receives the tool call. **Build OpenAlex request** checks the arguments and writes the URL: a search with the CC-licence filter, or one work by its ID (W followed by digits). A bad ID never reaches the internet.",
+        "height": 160,
+        "width": 520,
+        "color": 7
+      },
+      "id": "324b95a2-5c27-5b11-ac6c-c52fffb36314",
+      "name": "Note: inputs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        450
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2 · Fetch and slim\n**OpenAlex API** is a plain HTTP GET. **Slim record or rebuild abstract** keeps id, title, year, doi, venue, cited_by, licence, or turns the `abstract_inverted_index` (word -> positions) back into running text.",
+        "height": 150,
+        "width": 520,
+        "color": 7
+      },
+      "id": "5ae9a990-a1e5-5bad-b9bd-d1ce764bc341",
+      "name": "Note: fetch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        30
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Errors go back to the model\nIf the request is invalid, **Return error** sends `{\"error\": ...}` to the agent instead of crashing, so the model can try again (same as the Python loop).",
+        "height": 120,
+        "width": 520,
+        "color": 7
+      },
+      "id": "5ef69fb1-ef72-5ad9-86f8-39c23f754576",
+      "name": "Note: errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        580
+      ]
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Build OpenAlex request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build OpenAlex request": {
+      "main": [
+        [
+          {
+            "node": "Valid request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid request?": {
+      "main": [
+        [
+          {
+            "node": "OpenAlex API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAlex API": {
+      "main": [
+        [
+          {
+            "node": "Slim record or rebuild abstract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {
+    "description": "Tools of the Evidence Scout agent: search_papers and read_abstract (OpenAlex).",
+    "builtFor": "AIMLAR Winter School, Avyagraha Research and Analytics LLP"
+  },
+  "tags": []
+}

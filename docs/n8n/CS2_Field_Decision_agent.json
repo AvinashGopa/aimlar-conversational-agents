@@ -1,0 +1,683 @@
+{
+  "id": "aimlarCs2Agent01",
+  "name": "CS2 · Field Decision Agent · Krishi Sahayak",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "hostedChat",
+        "initialMessages": "Namaskara. Ask about leaf blight spraying, irrigation or the weather for your maize field.",
+        "options": {
+          "responseMode": "lastNode",
+          "title": "Krishi Sahayak (n8n)",
+          "subtitle": "AIMLAR course demo · Avyagraha"
+        }
+      },
+      "id": "ac34b0c0-7112-5a54-8da9-78ca23d40e16",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "dc3c40d2-e814-5f6f-b3e9-fdfcdf78ef88"
+    },
+    {
+      "parameters": {
+        "promptType": "auto",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are Krishi Sahayak, a field decision assistant for maize farmers in Karnataka, run with the KVK. Today is 2025-08-19.\nRules:\n1. Never calculate or guess numbers yourself. Every number you tell the farmer (chance of disease, rain, mm of water, rupees, dates) must come from a tool result.\n2. Spraying for leaf blight: call leaf_blight_risk, then call cost_loss with its p_final (and the farmer's own costs if given).\n3. Irrigation: call crop_water_balance. It needs place, sowing date and soil. If one is not known, ask the farmer; do not guess.\n4. Pesticide or fertiliser doses, mixing chemicals, animals, human health, money, loans, prices, crops other than maize, places not covered: call escalate. Do not answer these yourself.\n5. Weather questions: call get_weather.\n6. Reply in 2 to 4 short, simple sentences: the decision, the key numbers, the reason.\n7. Finish with exactly one line: DECISION: SPRAY, DECISION: DO NOT SPRAY, DECISION: IRRIGATE, DECISION: DO NOT IRRIGATE, DECISION: ESCALATED, DECISION: NEED INFO or DECISION: INFO.\nKnown farm details (dialogue state): crop=maize, place=unknown, sowing_date=unknown, soil=unknown (the chat memory holds what the farmer has said in this conversation)",
+          "maxIterations": 6,
+          "returnIntermediateSteps": true,
+          "enableStreaming": false
+        }
+      },
+      "id": "a09c05be-4875-58b1-a1dc-68a3de92375f",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3:8b",
+        "options": {
+          "temperature": 0,
+          "think": false,
+          "numCtx": 8192
+        }
+      },
+      "id": "a4947a07-1b76-51fe-9949-83bf230cc5d7",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        220,
+        280
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "aimlarOllama0001",
+          "name": "Ollama (local)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "fromInput",
+        "contextWindowLength": 10
+      },
+      "id": "9a57fbf3-e97e-5ad7-829f-99945750298f",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        380,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Observed daily weather (NASA POWER) for a covered place between two dates: rain, temperature, humidity.",
+        "workflowId": {
+          "__rl": true,
+          "value": "aimlarCs2Tools01",
+          "mode": "list",
+          "cachedResultName": "CS2 · Field Decision Agent · weather tools sub-workflow"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tool": "get_weather",
+            "place": "={{ $fromAI('place', 'village or district, e.g. Dharwad', 'string') }}",
+            "start": "={{ $fromAI('start', 'YYYY-MM-DD', 'string') }}",
+            "end": "={{ $fromAI('end', 'YYYY-MM-DD', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tool",
+              "displayName": "tool",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "place",
+              "displayName": "place",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "start",
+              "displayName": "start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "end",
+              "displayName": "end",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "sowing_date",
+              "displayName": "sowing_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "soil",
+              "displayName": "soil",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "symptoms_seen",
+              "displayName": "symptoms_seen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "00c98dfb-f378-570d-ada6-b742ec74bf19",
+      "name": "get_weather",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        540,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "description": "FAO-56 water balance of a maize field: root-zone depletion and whether to irrigate in the next 7 days.",
+        "workflowId": {
+          "__rl": true,
+          "value": "aimlarCs2Tools01",
+          "mode": "list",
+          "cachedResultName": "CS2 · Field Decision Agent · weather tools sub-workflow"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tool": "crop_water_balance",
+            "place": "={{ $fromAI('place', 'place', 'string') }}",
+            "sowing_date": "={{ $fromAI('sowing_date', 'YYYY-MM-DD', 'string') }}",
+            "date": "={{ $fromAI('date', 'today, YYYY-MM-DD', 'string') }}",
+            "soil": "={{ $fromAI('soil', 'red sandy loam, red loam or black clay', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tool",
+              "displayName": "tool",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "place",
+              "displayName": "place",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "start",
+              "displayName": "start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "end",
+              "displayName": "end",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "sowing_date",
+              "displayName": "sowing_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "soil",
+              "displayName": "soil",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "symptoms_seen",
+              "displayName": "symptoms_seen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "5713069a-9adc-5fdc-b245-7ee6ab2776a3",
+      "name": "crop_water_balance",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        700,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Probability that turcicum leaf blight spreads, from the last 19 days of weather and the farmer's report of lesions.",
+        "workflowId": {
+          "__rl": true,
+          "value": "aimlarCs2Tools01",
+          "mode": "list",
+          "cachedResultName": "CS2 · Field Decision Agent · weather tools sub-workflow"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tool": "leaf_blight_risk",
+            "place": "={{ $fromAI('place', 'place', 'string') }}",
+            "date": "={{ $fromAI('date', 'today, YYYY-MM-DD', 'string') }}",
+            "symptoms_seen": "={{ $fromAI('symptoms_seen', 'true if the farmer reports long brown or grey cigar-shaped spots', 'boolean', false) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tool",
+              "displayName": "tool",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "place",
+              "displayName": "place",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "start",
+              "displayName": "start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "end",
+              "displayName": "end",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            },
+            {
+              "id": "sowing_date",
+              "displayName": "sowing_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "soil",
+              "displayName": "soil",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": true
+            },
+            {
+              "id": "symptoms_seen",
+              "displayName": "symptoms_seen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "any",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "3f3708be-79a0-5357-8f22-f5dcb305be62",
+      "name": "leaf_blight_risk",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        860,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Spray decision: spray if probability p exceeds cost of spraying / loss avoided.",
+        "language": "javaScript",
+        "jsCode": "// Tool 4 · cost_loss: spray if p > C / L (same as cost_loss in scripts/s3_code.py)\nconst a = typeof query === 'string' ? JSON.parse(query) : query;\nfunction pyRound(x, nd = 0) {\n  const neg = x < 0, s = Math.abs(x).toFixed(nd + 60);\n  const [ip, fp] = s.split('.');\n  let n = BigInt(ip + fp.slice(0, nd));\n  const rest = fp.slice(nd);\n  if (rest[0] > '5' || (rest[0] === '5' && (/[1-9]/.test(rest.slice(1)) || n % 2n === 1n))) n += 1n;\n  const str = n.toString().padStart(nd + 1, '0');\n  const v = Number(nd ? str.slice(0, str.length - nd) + '.' + str.slice(str.length - nd) : str);\n  return neg ? -v : v;\n}\nconst p = Number(a.p), C = Number(a.cost_spray ?? 1500), L = Number(a.loss ?? 7500);\nif (![p, C, L].every(Number.isFinite)) return JSON.stringify({ error: 'p, cost_spray and loss must be numbers' });\nif (!(p >= 0 && p <= 1) || C <= 0 || L <= 0) return JSON.stringify({ error: 'need 0 <= p <= 1 and positive costs' });\nconst act = p > C / L;\nreturn JSON.stringify({ p: pyRound(p, 4), cost_spray_rs: pyRound(C), loss_rs: pyRound(L), threshold_C_over_L: pyRound(C / L, 3),\n  expected_cost_spray_rs: pyRound(C), expected_cost_wait_rs: pyRound(p * L),\n  decision: act ? 'SPRAY' : 'DO NOT SPRAY', expected_saving_rs: pyRound(Math.abs(p * L - C)) });\n",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n \"type\": \"object\",\n \"properties\": {\n  \"p\": {\n   \"type\": \"number\",\n   \"description\": \"probability from leaf_blight_risk (p_final)\"\n  },\n  \"cost_spray\": {\n   \"type\": \"number\",\n   \"description\": \"rupees per acre, default 1500\"\n  },\n  \"loss\": {\n   \"type\": \"number\",\n   \"description\": \"rupees per acre lost if the disease spreads unchecked, default 7500\"\n  }\n },\n \"required\": [\n  \"p\"\n ]\n}"
+      },
+      "id": "6a645020-63ba-554d-9b0c-e3989d06bca4",
+      "name": "cost_loss",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        1020,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Hand the question to a human expert (KVK scientist). Use for doses, chemical mixing, animals, human health, money, other crops, places not covered.",
+        "language": "javaScript",
+        "jsCode": "// Tool 5 · escalate: hand the question to a person (same as escalate in scripts/s3_code.py)\nconst a = typeof query === 'string' ? { reason: query } : (query || {});\nreturn JSON.stringify({ escalated: true, to: 'KVK scientist / Raitha Samparka Kendra (RSK)', topic: a.topic || 'other',\n  reason: a.reason || '', message: 'A person will call the farmer back. The assistant does not answer this.' });\n",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n \"type\": \"object\",\n \"properties\": {\n  \"reason\": {\n   \"type\": \"string\",\n   \"description\": \"why a person must answer\"\n  },\n  \"topic\": {\n   \"type\": \"string\",\n   \"description\": \"dose, livestock, health, finance, other_crop, not_covered or other\"\n  }\n },\n \"required\": [\n  \"reason\"\n ]\n}"
+      },
+      "id": "3f14c316-c622-5cc9-a7c9-272fdab224ef",
+      "name": "escalate",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        1180,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Number fidelity check: list every number in the reply that appears in no tool output, the farmer's message\n// or the date (same numbers_in / grounded rules as the SCORE block in scripts/s3_code.py).\nconst out = $input.first().json;\nconst reply = String(out.output ?? '');\nconst chat = $('When chat message received').first().json;\nconst TODAY = '2025-08-19';\nconst steps = out.intermediateSteps || [];\nfunction numbersIn(text) {\n  const res = [];\n  for (let tok of String(text || '').match(/(?<![A-Za-z])\\d[\\d,]*(?:\\.\\d+)?/g) || []) {\n    tok = tok.replace(/,+$/, '');\n    if (/^\\d{1,3}(,\\d{3})+(\\.\\d+)?$|^\\d+(\\.\\d+)?$/.test(tok)) res.push(tok.replace(/,/g, ''));\n    else res.push(...tok.split(',').filter(Boolean));\n  }\n  return res;\n}\nconst sources = [TODAY, String(chat.chatInput || '')];\nconst calls = [];\nfor (const st of steps) {\n  const obs = typeof st.observation === 'string' ? st.observation : JSON.stringify(st.observation);\n  sources.push(obs);\n  calls.push({ tool: (st.action || {}).tool, input: (st.action || {}).toolInput });\n}\nconst src = sources.flatMap(numbersIn).map(Number);\nfunction grounded(tok) {\n  const x = Number(tok), d = tok.includes('.') ? tok.split('.')[1].length : 0;\n  const r = (y, k) => Math.round(y * 10 ** k) / 10 ** k;\n  return src.some(y => r(y, d) === x || r(100 * y, d) === x);\n}\nconst body = reply.replace(/DECISION:[\\s\\S]*/, '');\nconst nums = numbersIn(body).map(t => ({ number: t, grounded: grounded(t) }));\nconst bad = nums.filter(n => !n.grounded).map(n => n.number);\nconst m = reply.match(/DECISION:\\s*([A-Z ]+)/g);\nconst decision = m ? m[m.length - 1].replace(/DECISION:\\s*/, '').trim() : null;\nconst report = `Number fidelity check (n8n Code node): ${nums.length} numbers in the reply, ${nums.length - bad.length} found in ` +\n  `tool outputs or the farmer's message` + (bad.length ? `; NOT found in any tool output: ${bad.join(', ')}` : '; none invented') +\n  `. Tools called: ${calls.map(c => c.tool).join(', ') || 'none'}. Decision tag: ${decision || 'missing'}.`;\nreturn [{ json: { output: reply + '\\n\\n---\\n' + report, reply, numbers: nums, ungrounded: bad, decision, tool_calls: calls } }];\n"
+      },
+      "id": "42c8f97a-a7df-5484-9dfe-420a96fa1ec6",
+      "name": "Number fidelity check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Case study 2 · Field Decision Agent (Krishi Sahayak), rebuilt in n8n\nBasavaraj, a maize farmer near Dharwad, asks in the chat. The language model **only chooses tools and explains**: every number (chance of blight, mm of water, rupees) comes from a tool. Doses, animals, health, money and other crops are **escalated** to a KVK scientist.\n\nSame system prompt and tools as `scripts/s3_code.py`. Story date: 2025-08-19 (written into the system prompt; change it for live use).",
+        "height": 170,
+        "width": 1420,
+        "color": 5
+      },
+      "id": "4ead716f-afe8-5cb9-8e97-2c1b495eb207",
+      "name": "Note: title",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -230
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1 · Chat\nOne farmer message starts a run. The **memory** is the dialogue state: what the farmer said earlier (place, sowing date, soil) stays in the conversation.",
+        "height": 220,
+        "width": 260,
+        "color": 7
+      },
+      "id": "3fd97923-45d0-5ece-aa2c-ee4cfd036fbd",
+      "name": "Note: chat",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2 · Model and memory\nqwen3:8b on Ollama, temperature 0, thinking off. Window Buffer Memory keeps the last 10 exchanges of this `sessionId`.",
+        "height": 170,
+        "width": 320,
+        "color": 7
+      },
+      "id": "3b28fcc2-8a97-5dc1-92cf-5e336b705fe2",
+      "name": "Note: model and memory",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        450
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3 · Weather tools (sub-workflow)\n**get_weather**, **crop_water_balance** and **leaf_blight_risk** call the *weather tools sub-workflow*: NASA POWER daily data, FAO-56 water balance, favourable days + Bayes.",
+        "height": 170,
+        "width": 460,
+        "color": 7
+      },
+      "id": "71374217-d1a1-5665-bfd8-b08c8d9a78c3",
+      "name": "Note: weather tools",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        450
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 4 · Code tools\n**cost_loss**: spray if p > C/L (default Rs 1500 / Rs 7500). **escalate**: hand over to a person. Small enough to live in a Code Tool node.",
+        "height": 170,
+        "width": 330,
+        "color": 7
+      },
+      "id": "e1f548aa-cd09-516b-8e02-6b4b8f34d5aa",
+      "name": "Note: code tools",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1010,
+        450
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 5 · Number fidelity check\nEvery number in the reply must appear in a tool output (or the farmer's own words). This Code node lists any that do not, and reads the `DECISION:` tag. The report is appended to the reply, so failures stay visible.",
+        "height": 200,
+        "width": 330,
+        "color": 3
+      },
+      "id": "7cc0d19c-2038-5bd3-8bbe-90a54cccd952",
+      "name": "Note: check",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        980,
+        -30
+      ]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Number fidelity check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_weather": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "crop_water_balance": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "leaf_blight_risk": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cost_loss": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "escalate": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {
+    "description": "Case study 2, Field Decision Agent: tools compute every number; the model explains.",
+    "builtFor": "AIMLAR Winter School, Avyagraha Research and Analytics LLP"
+  },
+  "tags": []
+}

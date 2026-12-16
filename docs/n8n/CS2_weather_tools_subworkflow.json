@@ -1,0 +1,289 @@
+{
+  "id": "aimlarCs2Tools01",
+  "name": "CS2 · Field Decision Agent · weather tools sub-workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "tool",
+              "type": "string"
+            },
+            {
+              "name": "place",
+              "type": "any"
+            },
+            {
+              "name": "start",
+              "type": "any"
+            },
+            {
+              "name": "end",
+              "type": "any"
+            },
+            {
+              "name": "date",
+              "type": "any"
+            },
+            {
+              "name": "sowing_date",
+              "type": "any"
+            },
+            {
+              "name": "soil",
+              "type": "any"
+            },
+            {
+              "name": "symptoms_seen",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "71aeb245-7b06-5df7-811d-a740a34cbb94",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare the NASA POWER request for one weather tool call (get_weather, leaf_blight_risk, crop_water_balance).\n// Places, aliases and soils are those of scripts/s3_code.py and data/s3_locations.json.\nconst PLACES = {\"Dharwad\": {lat: 15.46, lon: 75.01, elevation_m: 627.7}, \"Haveri\": {lat: 14.79, lon: 75.4, elevation_m: 581.9}, \"Davanagere\": {lat: 14.46, lon: 75.92, elevation_m: 597.0}, \"Belagavi\": {lat: 15.85, lon: 74.5, elevation_m: 656.5}, \"Hassan\": {lat: 13.0, lon: 76.1, elevation_m: 874.1}};\nconst ALIASES = {dharwar: 'Dharwad', hubli: 'Dharwad', hubballi: 'Dharwad', davangere: 'Davanagere',\n                 belgaum: 'Belagavi', belgavi: 'Belagavi'};\nconst SOILS = ['red sandy loam', 'red loam', 'black clay'];\nconst DEFAULT_TODAY = '2025-08-19';   // the story date; the Python agent fills a missing date with \"today\" the same way\nconst POWER_VARS = 'T2M,T2M_MAX,T2M_MIN,RH2M,PRECTOTCORR,WS2M,ALLSKY_SFC_SW_DWN';\n\nfunction findPlace(name) {\n  if (!name) return null;\n  const s = String(name).trim().toLowerCase();\n  for (const p of Object.keys(PLACES)) if (s.includes(p.toLowerCase())) return p;\n  for (const [a, p] of Object.entries(ALIASES)) if (s.includes(a)) return p;\n  return null;\n}\nfunction iso(y, m, d) { return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }\nfunction toDate(s) {                       // '2025-08-19', '19 Aug 2025', '1 July 2025' -> 'YYYY-MM-DD' or null\n  if (s === null || s === undefined || s === '') return null;\n  const t = String(s).trim();\n  let m = t.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (m) return iso(+m[1], +m[2], +m[3]);\n  const d = new Date(t);\n  return isNaN(d) ? null : iso(d.getFullYear(), d.getMonth() + 1, d.getDate());\n}\nfunction findSoil(s) {\n  s = String(s || '').toLowerCase();\n  if (s.includes('black') || s.includes('clay')) return 'black clay';\n  if (s.includes('sand')) return 'red sandy loam';\n  if (s.includes('red') || s.includes('loam')) return 'red loam';\n  return null;\n}\nfunction addDays(d, n) { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }\nfunction daysBetween(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5); }\n\nconst a = $input.first().json;\nconst tool = a.tool;\nconst fail = obj => [{ json: { ok: false, tool, result: obj } }];\nlet place = findPlace(a.place), start, end, args = {};\n\nif (tool === 'get_weather') {\n  const s = toDate(a.start), e = toDate(a.end);\n  if (!place) return fail({ error: `place '${a.place}' is not covered`, covered_places: Object.keys(PLACES) });\n  if (!s || !e || s > e) return fail({ error: 'give start and end as YYYY-MM-DD, start before end' });\n  [start, end, args] = [s, e, { start: s, end: e }];\n} else if (tool === 'leaf_blight_risk') {\n  const d = toDate(a.date) || DEFAULT_TODAY;\n  if (!place) return fail({ error: `place '${a.place}' is not covered`, covered_places: Object.keys(PLACES) });\n  const seen = ['true', '1', 'yes'].includes(String(a.symptoms_seen).toLowerCase());\n  [start, end, args] = [addDays(d, -18), addDays(d, 7), { date: d, symptoms_seen: seen }];   // 19-day window + 7 days ahead\n} else if (tool === 'crop_water_balance') {\n  const sow = toDate(a.sowing_date), d = toDate(a.date) || DEFAULT_TODAY, soil = findSoil(a.soil);\n  const missing = [['place', place], ['sowing_date', sow], ['soil', soil]].filter(x => !x[1]).map(x => x[0]);\n  if (missing.length) return fail({ error: 'missing or unknown: ' + missing.join(', '),\n    ask_farmer: 'Ask the farmer for: ' + missing.join(', ') +\n      (missing.includes('place') ? ` (covered places: ${Object.keys(PLACES).join(', ')})` : '') +\n      (missing.includes('soil') ? ` (soils: ${SOILS.join(', ')})` : '') });\n  const das = daysBetween(sow, d) + 1;\n  if (das < 1 || das > 125) return fail({ error: `date is ${das} days after sowing; the maize model covers days 1-125` });\n  [start, end, args] = [sow, addDays(d, 7), { sowing_date: sow, date: d, soil }];   // sowing to 7 days ahead\n} else {\n  return fail({ error: `unknown tool ${tool}` });\n}\nconst P = PLACES[place];\nconst url = 'https://power.larc.nasa.gov/api/temporal/daily/point' +\n  `?parameters=${POWER_VARS}&community=AG&longitude=${P.lon}&latitude=${P.lat}` +\n  `&start=${start.replace(/-/g, '')}&end=${end.replace(/-/g, '')}&format=JSON`;\nreturn [{ json: { ok: true, tool, place, ...P, ...args, fetch_start: start, fetch_end: end, url } }];\n"
+      },
+      "id": "c26a5009-0977-50d1-b425-9aa86e29d81c",
+      "name": "Prepare NASA POWER request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "45fc5394-fbe7-574b-97b2-95b0222cd136",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "27411fd6-5aa8-5717-a773-80b6548cc566",
+      "name": "Request ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "aimlar-course-n8n"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "f828d2be-c7e6-5d8d-b990-2ac407b6aade",
+      "name": "NASA POWER daily API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Run the chosen tool on the NASA POWER daily data. Formulas and constants are ported line by line from\n// scripts/s3_code.py: get_weather, FAO-56 ET0 (Penman-Monteith; Hargreaves when an input is missing),\n// maize Kc and root-zone bucket, favourable-day rule + Bayes (FAV_RULE, PRIOR, likelihood ratios).\nconst req = $('Prepare NASA POWER request').first().json;\nconst resp = $input.first().json;\n\n// ---- Python-style rounding (round half to even on the exact binary value), so outputs match round() in s3_code.py\nfunction pyRound(x, nd = 0) {\n  if (x === null || x === undefined || !Number.isFinite(x)) return null;\n  const neg = x < 0, s = Math.abs(x).toFixed(nd + 60);\n  const [ip, fp] = s.split('.');\n  let n = BigInt(ip + fp.slice(0, nd));\n  const rest = fp.slice(nd);\n  if (rest[0] > '5' || (rest[0] === '5' && (/[1-9]/.test(rest.slice(1)) || n % 2n === 1n))) n += 1n;\n  const str = n.toString().padStart(nd + 1, '0');\n  const v = Number(nd ? str.slice(0, str.length - nd) + '.' + str.slice(str.length - nd) : str);\n  return neg ? -v : v;\n}\nconst addDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };\nconst daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5);\nconst doy = d => daysBetween(d.slice(0, 4) + '-01-01', d) + 1;\nconst MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\nconst sum = xs => xs.reduce((s, x) => s + x, 0);\nconst mean = xs => sum(xs) / xs.length;\n\n// ---- the daily table from NASA POWER (-999 = missing)\nconst VARS = ['T2M', 'T2M_MAX', 'T2M_MIN', 'RH2M', 'PRECTOTCORR', 'WS2M', 'ALLSKY_SFC_SW_DWN'];\nconst PP = (resp.properties || {}).parameter;\nif (!PP || !PP.T2M) return [{ json: { error: 'NASA POWER returned no data' } }];\nconst DAYS = Object.keys(PP.T2M).sort().map(k => {\n  const r = { date: `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6, 8)}` };\n  for (const v of VARS) { const x = (PP[v] || {})[k]; r[v] = (x === undefined || x === null || x <= -998) ? NaN : pyRound(x, 2); }\n  return r;\n}).filter(r => Number.isFinite(r.T2M) && Number.isFinite(r.PRECTOTCORR));\nconst weatherOf = (a, b) => DAYS.filter(r => r.date >= a && r.date <= b);\nconst LAT = req.lat, ELEV = req.elevation_m;\n\n// ---- Tool 1 · get_weather\nfunction getWeather(start, end) {\n  const w = weatherOf(start, end);\n  if (!w.length) return { error: 'no data: NASA POWER has no daily values for those dates yet' };\n  const out = { place: req.place, start, end, days: w.length,\n    rain_total_mm: pyRound(sum(w.map(r => r.PRECTOTCORR)), 1), rainy_days_1mm: w.filter(r => r.PRECTOTCORR >= 1).length,\n    mean_temp_C: pyRound(mean(w.map(r => r.T2M)), 1), max_temp_C: pyRound(Math.max(...w.map(r => r.T2M_MAX)), 1),\n    min_temp_C: pyRound(Math.min(...w.map(r => r.T2M_MIN)), 1), mean_RH_pct: pyRound(mean(w.map(r => r.RH2M)), 0),\n    source: 'NASA POWER daily (live, via n8n HTTP Request)' };\n  if (w.length <= 10) {\n    out.daily_rain_mm = {};\n    for (const r of w) out.daily_rain_mm[`${r.date.slice(8, 10)} ${MON[+r.date.slice(5, 7) - 1]}`] = pyRound(r.PRECTOTCORR, 1);\n  }\n  return out;\n}\n\n// ---- FAO-56 reference evapotranspiration\nfunction extraterrestrialRadiation(latDeg, j) {          // Ra, MJ m-2 day-1 (FAO-56 eq. 21)\n  const phi = latDeg * Math.PI / 180, dr = 1 + 0.033 * Math.cos(2 * Math.PI * j / 365);\n  const dec = 0.409 * Math.sin(2 * Math.PI * j / 365 - 1.39);\n  const ws = Math.acos(Math.min(1, Math.max(-1, -Math.tan(phi) * Math.tan(dec))));\n  return 24 * 60 / Math.PI * 0.0820 * dr * (ws * Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.sin(ws));\n}\nconst satVp = T => 0.6108 * Math.exp(17.27 * T / (T + 237.3));\nfunction et0PenmanMonteith(r) {\n  const tmax = r.T2M_MAX, tmin = r.T2M_MIN, rh = r.RH2M, u2 = r.WS2M, rs = r.ALLSKY_SFC_SW_DWN, t = (tmax + tmin) / 2;\n  const delta = 4098 * satVp(t) / (t + 237.3) ** 2;\n  const gamma = 0.000665 * 101.3 * ((293 - 0.0065 * ELEV) / 293) ** 5.26;\n  const es = (satVp(tmax) + satVp(tmin)) / 2, ea = rh / 100 * es;        // FAO-56 eq. 19 with mean RH\n  const ra = extraterrestrialRadiation(LAT, doy(r.date)), rso = (0.75 + 2e-5 * ELEV) * ra;\n  const rnl = 4.903e-9 * ((tmax + 273.16) ** 4 + (tmin + 273.16) ** 4) / 2 * (0.34 - 0.14 * Math.sqrt(ea))\n    * (1.35 * Math.min(1.0, Math.max(0.3, rs / rso)) - 0.35);\n  const rn = 0.77 * rs - rnl;                                            // albedo 0.23; G = 0 for daily steps\n  return (0.408 * delta * rn + gamma * 900 / (t + 273) * u2 * (es - ea)) / (delta + gamma * (1 + 0.34 * u2));\n}\nfunction et0Hargreaves(r) {\n  const t = (r.T2M_MAX + r.T2M_MIN) / 2;\n  return 0.0023 * (t + 17.8) * Math.sqrt(Math.max(0, r.T2M_MAX - r.T2M_MIN)) * 0.408 * extraterrestrialRadiation(LAT, doy(r.date));\n}\nconst et0 = r => { const pm = et0PenmanMonteith(r); return Number.isFinite(pm) ? pm : et0Hargreaves(r); };\n\n// ---- Tool 2 · crop_water_balance (FAO-56 maize Kc + root-zone bucket; illustrative soil values)\nconst STAGES = [['initial', 20], ['development', 35], ['mid-season', 40], ['late season', 30]];   // 125-day maize\nconst KC_INI = 0.30, KC_MID = 1.20, KC_END = 0.60;\nconst ROOT_MIN = 0.30, ROOT_MAX = 1.00, P_DEPLETION = 0.55;\nconst SOILS = { 'red sandy loam': 120, 'red loam': 140, 'black clay': 160 };   // available water, mm per m of soil\nfunction maizeKc(das) {\n  const [l1, l2, l3, l4] = STAGES.map(s => s[1]);\n  if (das <= l1) return KC_INI;\n  if (das <= l1 + l2) return KC_INI + (KC_MID - KC_INI) * (das - l1) / l2;\n  if (das <= l1 + l2 + l3) return KC_MID;\n  return Math.max(KC_END, KC_MID + (KC_END - KC_MID) * (das - l1 - l2 - l3) / l4);\n}\nfunction maizeStage(das) { let acc = 0; for (const [n, k] of STAGES) { acc += k; if (das <= acc) return n; } return 'harvest'; }\nfunction rootDepth(das) { const full = STAGES[0][1] + STAGES[1][1]; return ROOT_MIN + (ROOT_MAX - ROOT_MIN) * Math.min(das, full) / full; }\nfunction bucket(sowing, end, soil) {             // daily depletion Dr from sowing (field capacity) to end\n  const tawM = SOILS[soil]; let dr = 0; const rows = [];\n  for (const r of weatherOf(sowing, end)) {\n    const das = daysBetween(sowing, r.date) + 1, taw = tawM * rootDepth(das), raw = P_DEPLETION * taw, kc = maizeKc(das);\n    const ks = dr <= raw ? 1.0 : Math.max(0.0, (taw - dr) / ((1 - P_DEPLETION) * taw));\n    const e0 = et0(r), etc = ks * kc * e0;\n    dr = dr - r.PRECTOTCORR + etc;\n    dr = Math.min(Math.max(dr, 0.0), taw);\n    rows.push({ date: r.date, das, ET0: e0, Kc: kc, ETc: etc, rain: r.PRECTOTCORR, TAW: taw, RAW: raw, Dr: dr, Ks: ks });\n  }\n  return rows;\n}\nfunction projectWeek(sowing, today, soil, drNow) {   // next 7 days; observed weather stands in for a perfect forecast\n  const tawM = SOILS[soil], ahead = weatherOf(addDays(today, 1), addDays(today, 7));\n  let dr = drNow; const path = [];\n  ahead.forEach((r, i) => {\n    const das = daysBetween(sowing, today) + 2 + i, taw = tawM * rootDepth(das), raw = P_DEPLETION * taw;\n    const ks = dr <= raw ? 1.0 : Math.max(0.0, (taw - dr) / ((1 - P_DEPLETION) * taw));\n    dr = Math.min(Math.max(dr - r.PRECTOTCORR + ks * maizeKc(das) * et0(r), 0.0), taw);\n    path.push([dr, raw]);\n  });\n  return [path, sum(ahead.map(r => r.PRECTOTCORR))];\n}\nfunction cropWaterBalance(sow, today, soil) {\n  const das = daysBetween(sow, today) + 1, b = bucket(sow, today, soil);\n  if (!b.length || b[b.length - 1].date !== today) return { error: 'no weather for those dates: NASA POWER has no daily values yet' };\n  const now = b[b.length - 1];\n  const [path, rainNext] = projectWeek(sow, today, soil, now.Dr);\n  const ci = path.findIndex(([dr, raw]) => dr > raw), cross = ci < 0 ? null : ci + 1;\n  const last7 = b.slice(-7);\n  const out = { place: req.place, sowing_date: sow, date: today, days_after_sowing: das, stage: maizeStage(das),\n    Kc: pyRound(now.Kc, 2), root_depth_m: pyRound(rootDepth(das), 2), soil,\n    TAW_mm: pyRound(now.TAW), RAW_mm: pyRound(now.RAW), depletion_mm: pyRound(now.Dr),\n    depletion_pct_of_TAW: pyRound(100 * (now.Dr / now.TAW)),\n    ET0_last7_mm: pyRound(sum(last7.map(r => r.ET0)), 1), ETc_last7_mm: pyRound(sum(last7.map(r => r.ETc)), 1),\n    rain_last7_mm: pyRound(sum(last7.map(r => r.rain)), 1), rain_next7_mm: pyRound(rainNext, 1),\n    forecast_note: 'next-7-day rain = observed weather standing in for a forecast' };\n  if (now.Dr > now.RAW) Object.assign(out, { decision: 'IRRIGATE', irrigate_in_days: 0, amount_mm: pyRound(now.Dr),\n    reason: 'the root zone is already drier than the stress threshold (RAW)' });\n  else if (cross !== null) Object.assign(out, { decision: 'IRRIGATE', irrigate_in_days: cross, amount_mm: pyRound(path[cross - 1][0]),\n    reason: `depletion will pass the stress threshold in ${cross} days` });\n  else Object.assign(out, { decision: 'DO NOT IRRIGATE', irrigate_in_days: null, amount_mm: 0,\n    reason: 'the root zone stays wetter than the stress threshold for the next 7 days' });\n  return out;\n}\n\n// ---- Tool 3 · leaf_blight_risk (favourable-day rule + sequential Bayes; illustrative KrishiMitra values)\nconst FAV_RULE = { rh_min: 90.0, rain_min: 1.0, t_lo: 18.0, t_hi: 27.0 };   // a day favours turcicum leaf blight\nconst LR_FAV = 1.5, LR_UNFAV = 0.8;     // likelihood ratio of a favourable / unfavourable day\nconst LR_SYMPTOM = 3.0;                 // the farmer reports typical long, cigar-shaped lesions\nconst PRIOR = 0.10, WINDOW_DAYS = 19;   // prior at the start of a 19-day window\nconst favourable = r => (r.RH2M >= FAV_RULE.rh_min && r.PRECTOTCORR >= FAV_RULE.rain_min\n                         && r.T2M >= FAV_RULE.t_lo && r.T2M <= FAV_RULE.t_hi) ? 1 : 0;\nfunction bayesRisk(fav, prior = PRIOR) {           // odds_t = odds_(t-1) x LR(day t)\n  let odds = prior / (1 - prior); const out = [];\n  for (const f of fav) { odds *= f ? LR_FAV : LR_UNFAV; out.push(odds / (1 + odds)); }\n  return out;\n}\nconst addEvidence = (p, lr) => { const o = p / (1 - p) * lr; return o / (1 + o); };\nfunction inWords(p) { const n = pyRound(p * 10); return (n > 0 && n < 10) ? `about ${n} in 10` : (n === 0 ? 'less than 1 in 10' : 'almost certain'); }\nfunction leafBlightRisk(end, seen) {\n  const w = weatherOf(addDays(end, -(WINDOW_DAYS - 1)), end);\n  if (w.length < WINDOW_DAYS) return { error: 'no weather for that window: NASA POWER has no daily values yet' };\n  const fav = w.map(favourable), risk = bayesRisk(fav), pW = risk[risk.length - 1];\n  const pF = seen ? addEvidence(pW, LR_SYMPTOM) : pW;\n  const dry = weatherOf(addDays(end, 1), addDays(end, 7)).filter(r => r.PRECTOTCORR < 2.0);\n  return { place: req.place, window: `${w[0].date} to ${w[w.length - 1].date}`, window_days: w.length,\n    favourable_days: sum(fav), prior: PRIOR, p_weather: pyRound(pW, 4), symptoms_seen: seen, p_final: pyRound(pF, 4),\n    chance_in_words: inWords(pF), rain_today_mm: pyRound(w[w.length - 1].PRECTOTCORR, 1),\n    first_dry_day_next7: dry.length ? dry[0].date : null, note: 'illustrative teaching model, not validated in the field' };\n}\n\nlet result;\nif (req.tool === 'get_weather') result = getWeather(req.start, req.end);\nelse if (req.tool === 'crop_water_balance') result = cropWaterBalance(req.sowing_date, req.date, req.soil);\nelse if (req.tool === 'leaf_blight_risk') result = leafBlightRisk(req.date, req.symptoms_seen);\nelse result = { error: `unknown tool ${req.tool}` };\nreturn [{ json: result }];\n"
+      },
+      "id": "fe515394-1485-598a-b196-29d9e8b5aef6",
+      "name": "Run the tool (FAO-56, Bayes)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The request could not be prepared (unknown place, missing slot ...): return the message to the model.\nreturn [{ json: $input.first().json.result }];\n"
+      },
+      "id": "cb1d03d9-b2a3-5cf7-8268-a02629453f98",
+      "name": "Return error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Field Decision Agent · the three weather tools\n**get_weather**, **leaf_blight_risk** and **crop_water_balance** all run this sub-workflow. Every number the farmer hears is computed here, not by the language model.\n\nThe formulas and constants are ported line by line from `scripts/s3_code.py`: FAV_RULE (RH >= 90 %, rain >= 1 mm, 18-27 C), PRIOR 0.10, likelihood ratios 1.5 / 0.8 / 3.0, FAO-56 ET0 (Penman-Monteith, Hargreaves as fallback), maize Kc and a root-zone bucket. Checked: Dharwad, 19 Aug 2025 gives p = 0.617, and 0.829 with symptoms, exactly as in Python.",
+        "height": 200,
+        "width": 1220,
+        "color": 5
+      },
+      "id": "e6c5f3f2-165b-5a0c-88e5-4d87ea4ffa4b",
+      "name": "Note: what this is",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -190
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1 · Prepare\nRecognises the place (Dharwad, Haveri, Davanagere, Belagavi, Hassan and aliases such as Hubballi or Belgaum), reads dates such as *1 July 2025*, maps the soil, and picks the days to fetch: the 19-day disease window, or sowing to today, plus 7 days ahead. Missing slots go back as *ask the farmer*.",
+        "height": 180,
+        "width": 520,
+        "color": 7
+      },
+      "id": "202eb121-cb16-5537-bfd0-60f0f25e35b1",
+      "name": "Note: prepare",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        450
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2 · NASA POWER and the tool\n**NASA POWER daily API**: public, no key. **Run the tool** turns the response into a daily table and runs the chosen tool. The 7 days after *today* stand in for a perfect forecast, as in the Python version.",
+        "height": 150,
+        "width": 520,
+        "color": 7
+      },
+      "id": "9e659712-378f-5b09-b8db-abc4f7b5e8d6",
+      "name": "Note: fetch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        30
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Errors go back to the model\nAn unknown place or a missing sowing date returns a message instead of a number, so the agent asks the farmer.",
+        "height": 120,
+        "width": 520,
+        "color": 7
+      },
+      "id": "74166da7-ff05-5897-ac3e-80a2deae01ec",
+      "name": "Note: errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        580
+      ]
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Prepare NASA POWER request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare NASA POWER request": {
+      "main": [
+        [
+          {
+            "node": "Request ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request ready?": {
+      "main": [
+        [
+          {
+            "node": "NASA POWER daily API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NASA POWER daily API": {
+      "main": [
+        [
+          {
+            "node": "Run the tool (FAO-56, Bayes)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {
+    "description": "Weather tools of the Field Decision Agent: get_weather, leaf_blight_risk, crop_water_balance.",
+    "builtFor": "AIMLAR Winter School, Avyagraha Research and Analytics LLP"
+  },
+  "tags": []
+}
