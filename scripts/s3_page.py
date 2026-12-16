@@ -342,7 +342,7 @@ DATA_FILES = ["s3_weather_2025.csv", "s3_conversations.json", "s3_eval_runs.json
 PACKAGES = ["numpy", "pandas", "matplotlib"]
 MICROPIP = []
 SCRIPTS = ["s3_data.js", "s3_flows.js", "s3_explorer.js"]
-GA = None
+GA = ("GA_CS2_Field_Decision_Agent.png", "Graphical abstract · Case study 2: the tools behind every number, the conversation scores, the season backtest and when to hand over to a human.")
 FILES_TABLE = [
     ("s3_weather_2025.csv", "Real NASA POWER daily weather (public domain), 1 Jan to 31 Dec 2025, for Dharwad, Haveri, Davanagere, Belagavi and Hassan: "
                             "T2M, T2M_MAX, T2M_MIN (°C), RH2M (%), PRECTOTCORR (mm), WS2M (m/s), ALLSKY_SFC_SW_DWN (MJ m⁻² day⁻¹). Fetched by scripts/s3_fetch_weather.py."),

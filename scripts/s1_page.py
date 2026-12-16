@@ -463,7 +463,7 @@ DATA_FILES = ["weather_dharwad_2025.csv", "advisory_kb.csv", "s1_scope_questions
 PACKAGES = ["numpy", "pandas", "scipy", "matplotlib", "scikit-learn"]
 MICROPIP = []
 SCRIPTS = ["s1_data.js", "s1_flows.js", "s1_explorer.js"]
-GA = None
+GA = ("GA_Notes_How_Agents_Work.png", "Graphical abstract · How an agent works: the language model, tools, the loop, memory, grounding, guardrails and the decision rule, with the real numbers of this page.")
 FILES_TABLE = [
     ("weather_dharwad_2025.csv", "Real NASA POWER daily weather for Dharwad (15.46 N, 75.01 E), 2025: T2M, T2M_MAX, T2M_MIN, RH2M, PRECTOTCORR, WS2M, ALLSKY_SFC_SW_DWN."),
     ("advisory_kb.csv", "55 short advisory notes (chunk_id, crop, category, title, text): <b>paraphrased and illustrative, written for teaching</b>; verify "

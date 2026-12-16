@@ -277,7 +277,7 @@ DATA_FILES = ["s2_openalex_cache.json", "s2_runs.json", "s2_handcheck.json"]
 PACKAGES = ["numpy", "pandas", "matplotlib"]
 MICROPIP = []
 SCRIPTS = ["s2_data.js", "s2_flows.js", "s2_explorer.js"]
-GA = None
+GA = ("GA_CS1_Evidence_Scout.png", "Graphical abstract · Case study 1: closed-book answers vs the Evidence Scout agent, checked citation by citation.")
 FILES_TABLE = [
     ("s2_openalex_cache.json", "Every OpenAlex search the agents made (query → work IDs) and every work they saw: id, title, year, DOI, venue, "
                                "citation count, licence and the abstract rebuilt from OpenAlex's inverted index. Creative Commons works only."),
