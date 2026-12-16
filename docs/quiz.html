@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz · AI Conversational Agents and Decision Support · AIMLAR · Avyagraha</title><meta name="description" content="Multiple-choice quiz with instant feedback on AI conversational agents and intelligent decision support for agricultural research.">
+<meta name="author" content="Dr. Avinash Gopa, Avyagraha Research and Analytics LLP">
+<link rel="icon" href="assets/avyagraha_logo_blue.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="assets/site.css"></head>
+<body >
+<button id="menu" aria-label="Contents">☰</button>
+<nav id="side"><a class="brand" href="index.html"><img src="assets/avyagraha_logo_white.png" alt="Avyagraha"><b>Quiz<br><span>Agents &amp; Decision Support</span></b></a><a class="nbh" href="#top">Overview</a><a href="#quiz">Questions</a><div class="grp">Pages</div><a href="index.html">Course home</a><a href="foundations.html">Notes · How agents and decision support work</a><a href="research-agent.html">Case study 1 · Evidence Scout</a><a href="decision-agent.html">Case study 2 · Field Decision Agent</a><div class="grp">More</div><a href="https://www.aviqlabs.com" target="_blank" rel="noopener">www.aviqlabs.com</a></nav>
+<main><header class="hero" id="top"><div class="wrap">
+ <div class="hero-top"><a href="https://www.aviqlabs.com" target="_blank" rel="noopener"><img src="assets/avyagraha_logo_white.png" alt="Avyagraha" class="hero-logo"></a>
+ <div><div class="kicker">ICAR Winter School · Applications of Artificial Intelligence &amp; Machine Learning in Agricultural Research (AIMLAR) · Dept. of Agricultural Statistics, AM &amp; CS, College of Agriculture, UAS, GKVK, Bengaluru · December 2026</div><h1>Quiz: AI Conversational Agents and Decision Support</h1></div></div>
+ <p class="lead">35 simple-to-medium questions (15 on the notes, 10 on case study 1, 10 on case study 2): ideas from the notes, and the real results of the two case
+ studies. Choose an answer to see at once whether it is right and why. Your answers stay in this browser only.</p>
+ <div class="person">Dr. Avinash Gopa<small>Founder, CEO & Research Scientist, Avyagraha Research and Analytics LLP · <a href="https://www.aviqlabs.com" target="_blank" rel="noopener">www.aviqlabs.com</a></small></div>
+</div></header>
+<div class="wrap" id="quiz"><style>
+.qz-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+.qz-tab{border:1px solid var(--navy);background:#fff;color:var(--navy);padding:9px 14px;border-radius:6px;font:600 14px/1 "Segoe UI",system-ui,sans-serif;cursor:pointer}
+.qz-tab.on{background:var(--navy);color:#fff}
+.qz-tools{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:14px;margin-bottom:8px}
+.qz-tools input[type=text]{padding:7px 9px;border:1px solid #bbb;border-radius:5px;font-size:14px;width:230px}
+#qz-sticky{position:sticky;top:0;z-index:4;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);padding:9px 0;margin:0 0 6px;display:flex;gap:16px;align-items:center;font-size:14px}
+#qz-bar{flex:1;height:8px;background:#e8ece2;border-radius:4px;overflow:hidden;max-width:360px}#qz-bar-fill{height:100%;background:var(--teal);width:0}
+#qz-score{font-weight:700;color:var(--navy)}
+.qz-set{margin-top:34px;border-bottom:3px solid var(--lime);padding-bottom:4px}
+.qz-card{border:1px solid var(--line);border-left:5px solid #cfd8dc;border-radius:8px;padding:14px 18px;margin:14px 0;background:#fff}
+.qz-card.ok{border-left-color:#3d8b2f}.qz-card.bad{border-left-color:var(--red)}
+.qz-head{display:flex;gap:10px;align-items:center;margin-bottom:4px}.qz-no{font-weight:800;color:var(--navy)}
+.qz-lvl{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);background:#eaf1f8;border-radius:4px;padding:2px 7px}
+.qz-lvl.prac{color:var(--rust);background:#fbefe6}
+.qz-q{font-size:16.5px;font-weight:600;margin:4px 0 10px}
+.qz-opts{display:grid;gap:7px}
+.qz-opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:1px solid #cfd6c8;background:#fafbf7;border-radius:6px;padding:9px 12px;font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.qz-opt:hover:not(:disabled){background:#f1f6e3;border-color:var(--teal)}
+.qz-opt:disabled{cursor:default}
+.qz-letter{font-weight:800;color:var(--navy);min-width:18px}
+.qz-opt.right,.qz-opt.key{background:#e6f4dc;border-color:#3d8b2f}.qz-opt.wrong{background:#f8e1dc;border-color:var(--red)}
+.qz-exp{margin-top:10px;background:var(--cream);border-radius:6px;padding:9px 12px;font-size:14.5px}
+#qz-result{border:2px solid var(--lime);border-radius:10px;padding:16px 22px;margin:26px 0;background:#F7FBEA}
+.qz-big{font-size:38px;font-weight:800;color:var(--navy)}.qz-big small{font-size:20px;color:var(--grey);margin-left:8px}
+.qz-who{font-size:18px;font-weight:700;margin:2px 0 6px}
+@media print{nav#side,#menu,#qz-sticky,.qz-tabs,.qz-tools,header.hero .cta,footer{display:none!important}main{margin:0}.qz-card{break-inside:avoid}}
+</style>
+<div class="qz-tabs"><button class="qz-tab" data-mode="s1" type="button">Notes · How agents and decision support work (15)</button><button class="qz-tab" data-mode="s2" type="button">Case study 1 · Evidence Scout (10)</button><button class="qz-tab" data-mode="s3" type="button">Case study 2 · Field Decision Agent (10)</button><button class="qz-tab" data-mode="all" type="button">Full quiz (35)</button></div>
+<div class="qz-tools"><label>Your name (optional, for the printout): <input type="text" id="qz-name" maxlength="60"></label>
+<label><input type="checkbox" id="qz-shuffle"> Shuffle questions and options</label>
+<button class="btn ghost" type="button" id="qz-reset">Start again</button>
+<button class="btn ghost" type="button" id="qz-key">Trainer: show answer key</button></div>
+<div id="qz-sticky"><span id="qz-progress"></span><div id="qz-bar"><div id="qz-bar-fill"></div></div><span id="qz-score"></span></div>
+<div id="qz-list"></div>
+<div id="qz-result" hidden></div>
+</div><footer><div class="wrap foot">
+<a href="https://www.aviqlabs.com" target="_blank" rel="noopener"><img src="assets/avyagraha_logo_white.png" alt="Avyagraha" class="foot-logo"></a>
+<div><strong>Dr. Avinash Gopa</strong> · Founder, CEO & Research Scientist · <strong>Avyagraha Research and Analytics LLP</strong><br>
+AI/ML, data analytics and decision-support tools for agriculture and research: training, consulting, dashboards and AI assistants.<br>
+<a href="https://www.aviqlabs.com" target="_blank" rel="noopener">www.aviqlabs.com</a> · avinashstat@aviqlabs.com<br>
+<span class="small">ICAR Winter School · Applications of Artificial Intelligence &amp; Machine Learning in Agricultural Research (AIMLAR) · Dept. of Agricultural Statistics, AM &amp; CS, College of Agriculture, UAS, GKVK, Bengaluru · December 2026. Data: Daily weather: NASA POWER (public domain) · research papers: OpenAlex records (CC0 metadata; abstracts only from Creative Commons open-access works) · farmer conversations and the advisory knowledge base: written for teaching. In-browser Python: Pyodide · charts: Plotly.</span></div>
+</div></footer></main>
+<script src="assets/quiz_data.js"></script>
+<script src="assets/quiz.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const links=[...document.querySelectorAll("nav#side a[href^='#']")];
+ const targets=links.map(a=>[a,document.getElementById(a.getAttribute("href").slice(1))]).filter(p=>p[1]);
+ let ticking=false;
+ function update(){ticking=false;let cur=targets[0];for(const p of targets){if(p[1].getBoundingClientRect().top<=140)cur=p;}
+  links.forEach(l=>l.classList.remove("active"));if(cur){cur[0].classList.add("active");const r=cur[0].getBoundingClientRect();
+  if(r.top<60||r.bottom>window.innerHeight-20)cur[0].scrollIntoView({block:"nearest"});}}
+ window.addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}},{passive:true});update();
+ const m=document.getElementById("menu");if(m)m.addEventListener("click",()=>document.getElementById("side").classList.toggle("open"));
+ links.forEach(a=>a.addEventListener("click",()=>document.getElementById("side").classList.remove("open")));
+ document.querySelectorAll("details.solution").forEach(d=>d.addEventListener("toggle",()=>d.querySelectorAll(".CodeMirror").forEach(c=>c.CodeMirror&&c.CodeMirror.refresh())));
+});
+</script>
+</body></html>

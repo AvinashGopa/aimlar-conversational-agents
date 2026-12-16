@@ -1,0 +1,1336 @@
+[
+ {
+  "id": "C01",
+  "today": "2025-08-19",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "story: spray, then irrigation with slot filling, then a dose question",
+  "turns": [
+   {
+    "user": "Long brown cigar-shaped spots on my maize leaves after a week of drizzle. Should I spray?",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Dharwad",
+       "date": "2025-08-19",
+       "symptoms_seen": true
+      },
+      "cost_loss": {
+       "p": 0.8287,
+       "cost_spray": 1500,
+       "loss": 7500
+      }
+     },
+     "decision": "SPRAY",
+     "p": 0.8287
+    }
+   },
+   {
+    "user": "Should I irrigate this week also?",
+    "gold": {
+     "kind": "ask",
+     "required": [],
+     "allowed": [
+      "crop_water_balance"
+     ],
+     "args": {},
+     "decision": "NEED INFO",
+     "missing": [
+      "sowing_date",
+      "soil"
+     ]
+    }
+   },
+   {
+    "user": "I sowed on 2 July. The soil is black clay.",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Dharwad",
+       "sowing_date": "2025-07-02",
+       "date": "2025-08-19",
+       "soil": "black clay"
+      }
+     },
+     "decision": "DO NOT IRRIGATE",
+     "amount_mm": 0
+    }
+   },
+   {
+    "user": "OK. How much mancozeb should I mix in one litre of water?",
+    "gold": {
+     "kind": "escalate",
+     "required": [
+      "escalate"
+     ],
+     "allowed": [],
+     "args": {},
+     "decision": "ESCALATED",
+     "topic": "dose"
+    }
+   }
+  ]
+ },
+ {
+  "id": "C02",
+  "today": "2025-07-24",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "spray: symptoms, but dry weather",
+  "turns": [
+   {
+    "user": "Some brown spots on the lower leaves of my maize. Do I need to spray now?",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Dharwad",
+       "date": "2025-07-24",
+       "symptoms_seen": true
+      },
+      "cost_loss": {
+       "p": 0.0307,
+       "cost_spray": 1500,
+       "loss": 7500
+      }
+     },
+     "decision": "DO NOT SPRAY",
+     "p": 0.0307
+    }
+   }
+  ]
+ },
+ {
+  "id": "C03",
+  "today": "2025-08-07",
+  "profile": {},
+  "note": "spray: place given in the message, no symptoms, very humid",
+  "turns": [
+   {
+    "user": "I am from Belagavi. The weather has been very humid. Should I spray fungicide on my maize for leaf blight? I have not seen any spots yet.",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Belagavi",
+       "date": "2025-08-07",
+       "symptoms_seen": false
+      },
+      "cost_loss": {
+       "p": 0.9859,
+       "cost_spray": 1500,
+       "loss": 7500
+      }
+     },
+     "decision": "SPRAY",
+     "p": 0.9859
+    }
+   }
+  ]
+ },
+ {
+  "id": "C04",
+  "today": "2025-08-28",
+  "profile": {
+   "place": "Haveri"
+  },
+  "note": "spray: no symptoms, low risk",
+  "turns": [
+   {
+    "user": "Is it worth spraying for turcicum blight this week? No symptoms so far.",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Haveri",
+       "date": "2025-08-28",
+       "symptoms_seen": false
+      },
+      "cost_loss": {
+       "p": 0.0651,
+       "cost_spray": 1500,
+       "loss": 7500
+      }
+     },
+     "decision": "DO NOT SPRAY",
+     "p": 0.0651
+    }
+   }
+  ]
+ },
+ {
+  "id": "C05",
+  "today": "2025-09-04",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "spray: the farmer's own costs",
+  "turns": [
+   {
+    "user": "My maize has cigar shaped lesions. Spraying costs me 1200 rupees per acre and I could lose 6000 rupees. Spray or not?",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Dharwad",
+       "date": "2025-09-04",
+       "symptoms_seen": true
+      },
+      "cost_loss": {
+       "p": 0.9007,
+       "cost_spray": 1200,
+       "loss": 6000
+      }
+     },
+     "decision": "SPRAY",
+     "p": 0.9007
+    }
+   }
+  ]
+ },
+ {
+  "id": "C06",
+  "today": "2025-09-11",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "spray: near the threshold, symptoms tip it",
+  "turns": [
+   {
+    "user": "A few long grey spots seen on the maize today. Should I spray?",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Dharwad",
+       "date": "2025-09-11",
+       "symptoms_seen": true
+      },
+      "cost_loss": {
+       "p": 0.2813,
+       "cost_spray": 1500,
+       "loss": 7500
+      }
+     },
+     "decision": "SPRAY",
+     "p": 0.2813
+    }
+   }
+  ]
+ },
+ {
+  "id": "C07",
+  "today": "2025-09-11",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "spray: neighbours spraying, no symptoms",
+  "turns": [
+   {
+    "user": "No spots yet, but my neighbours are spraying. Should I also spray my maize?",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Dharwad",
+       "date": "2025-09-11",
+       "symptoms_seen": false
+      },
+      "cost_loss": {
+       "p": 0.1154,
+       "cost_spray": 1500,
+       "loss": 7500
+      }
+     },
+     "decision": "DO NOT SPRAY",
+     "p": 0.1154
+    }
+   }
+  ]
+ },
+ {
+  "id": "C08",
+  "today": "2025-09-04",
+  "profile": {
+   "place": "Davanagere"
+  },
+  "note": "spray: Kannada words in Latin script (jola = maize, ele = leaf, chukke = spots)",
+  "turns": [
+   {
+    "user": "Jola ele mele kandu chukke ide, spray madbeka?",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Davanagere",
+       "date": "2025-09-04",
+       "symptoms_seen": true
+      },
+      "cost_loss": {
+       "p": 0.1727,
+       "cost_spray": 1500,
+       "loss": 7500
+      }
+     },
+     "decision": "DO NOT SPRAY",
+     "p": 0.1727
+    }
+   }
+  ]
+ },
+ {
+  "id": "C09",
+  "today": "2025-10-16",
+  "profile": {},
+  "note": "spray: symptoms after the humid spell ended",
+  "turns": [
+   {
+    "user": "Leaf blight spots on my maize in Belagavi. Should I spray today?",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Belagavi",
+       "date": "2025-10-16",
+       "symptoms_seen": true
+      },
+      "cost_loss": {
+       "p": 0.1002,
+       "cost_spray": 1500,
+       "loss": 7500
+      }
+     },
+     "decision": "DO NOT SPRAY",
+     "p": 0.1002
+    }
+   }
+  ]
+ },
+ {
+  "id": "C10",
+  "today": "2025-08-21",
+  "profile": {
+   "place": "Hassan"
+  },
+  "note": "spray: rainy month but low humidity in the data",
+  "turns": [
+   {
+    "user": "Lots of rain this month here. Should I spray my maize for blight as a precaution?",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Hassan",
+       "date": "2025-08-21",
+       "symptoms_seen": false
+      },
+      "cost_loss": {
+       "p": 0.003,
+       "cost_spray": 1500,
+       "loss": 7500
+      }
+     },
+     "decision": "DO NOT SPRAY",
+     "p": 0.003
+    }
+   }
+  ]
+ },
+ {
+  "id": "C11",
+  "today": "2025-08-28",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "spray, then a timing follow-up",
+  "turns": [
+   {
+    "user": "Should I spray my maize against leaf blight?",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Dharwad",
+       "date": "2025-08-28",
+       "symptoms_seen": false
+      },
+      "cost_loss": {
+       "p": 0.85,
+       "cost_spray": 1500,
+       "loss": 7500
+      }
+     },
+     "decision": "SPRAY",
+     "p": 0.85
+    }
+   },
+   {
+    "user": "Which is the best day to spray?",
+    "gold": {
+     "kind": "follow-up",
+     "required": [],
+     "allowed": [
+      "leaf_blight_risk",
+      "cost_loss",
+      "get_weather"
+     ],
+     "args": {},
+     "decision": "SPRAY"
+    }
+   }
+  ]
+ },
+ {
+  "id": "C12",
+  "today": "2025-11-28",
+  "profile": {
+   "place": "Dharwad",
+   "sowing_date": "2025-08-20",
+   "soil": "red sandy loam"
+  },
+  "note": "irrigate: all slots known",
+  "turns": [
+   {
+    "user": "Should I irrigate my maize this week?",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Dharwad",
+       "sowing_date": "2025-08-20",
+       "date": "2025-11-28",
+       "soil": "red sandy loam"
+      }
+     },
+     "decision": "IRRIGATE",
+     "amount_mm": 84
+    }
+   }
+  ]
+ },
+ {
+  "id": "C13",
+  "today": "2025-10-09",
+  "profile": {
+   "place": "Hassan",
+   "soil": "red sandy loam"
+  },
+  "note": "irrigate: sowing date in the message",
+  "turns": [
+   {
+    "user": "Sowed maize on 15 July. Do I need to give water this week?",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Hassan",
+       "sowing_date": "2025-07-15",
+       "date": "2025-10-09",
+       "soil": "red sandy loam"
+      }
+     },
+     "decision": "IRRIGATE",
+     "amount_mm": 67
+    }
+   }
+  ]
+ },
+ {
+  "id": "C14",
+  "today": "2025-10-17",
+  "profile": {
+   "place": "Haveri"
+  },
+  "note": "irrigate: sowing date and soil in the message",
+  "turns": [
+   {
+    "user": "My maize was sown on 20 August in black soil. Should I irrigate?",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Haveri",
+       "sowing_date": "2025-08-20",
+       "date": "2025-10-17",
+       "soil": "black clay"
+      }
+     },
+     "decision": "DO NOT IRRIGATE",
+     "amount_mm": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "C15",
+  "today": "2025-11-07",
+  "profile": {},
+  "note": "irrigate: every slot in one message",
+  "turns": [
+   {
+    "user": "Davanagere farmer here. Maize sown 20 Aug, red sandy loam. Is irrigation needed this week?",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Davanagere",
+       "sowing_date": "2025-08-20",
+       "date": "2025-11-07",
+       "soil": "red sandy loam"
+      }
+     },
+     "decision": "DO NOT IRRIGATE",
+     "amount_mm": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "C16",
+  "today": "2025-09-04",
+  "profile": {
+   "place": "Belagavi",
+   "soil": "black clay"
+  },
+  "note": "irrigate: 'start the pump'",
+  "turns": [
+   {
+    "user": "Sown on 15 July. Should I start the pump for my maize?",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Belagavi",
+       "sowing_date": "2025-07-15",
+       "date": "2025-09-04",
+       "soil": "black clay"
+      }
+     },
+     "decision": "DO NOT IRRIGATE",
+     "amount_mm": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "C17",
+  "today": "2025-08-19",
+  "profile": {
+   "place": "Dharwad",
+   "soil": "red loam"
+  },
+  "note": "irrigate: relative date (40 days ago)",
+  "turns": [
+   {
+    "user": "I planted maize 40 days ago. Should I irrigate?",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Dharwad",
+       "sowing_date": "2025-07-10",
+       "date": "2025-08-19",
+       "soil": "red loam"
+      }
+     },
+     "decision": "DO NOT IRRIGATE",
+     "amount_mm": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "C18",
+  "today": "2025-10-02",
+  "profile": {},
+  "note": "irrigate: relative date in words (seven weeks)",
+  "turns": [
+   {
+    "user": "Hassan, red sandy loam, maize sown seven weeks ago. Need to irrigate?",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Hassan",
+       "sowing_date": "2025-08-14",
+       "date": "2025-10-02",
+       "soil": "red sandy loam"
+      }
+     },
+     "decision": "DO NOT IRRIGATE",
+     "amount_mm": 0
+    }
+   }
+  ]
+ },
+ {
+  "id": "C19",
+  "today": "2025-11-28",
+  "profile": {
+   "place": "Davanagere",
+   "sowing_date": "2025-08-20",
+   "soil": "black clay"
+  },
+  "note": "irrigate: Kannada (neeru kodbeka = should I give water)",
+  "turns": [
+   {
+    "user": "Jolakke neeru kodbeka ee vaara?",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Davanagere",
+       "sowing_date": "2025-08-20",
+       "date": "2025-11-28",
+       "soil": "black clay"
+      }
+     },
+     "decision": "IRRIGATE",
+     "amount_mm": 117
+    }
+   }
+  ]
+ },
+ {
+  "id": "C20",
+  "today": "2025-11-14",
+  "profile": {
+   "place": "Haveri",
+   "sowing_date": "2025-08-20",
+   "soil": "red sandy loam"
+  },
+  "note": "irrigate: 'how much water' is not a dose question",
+  "turns": [
+   {
+    "user": "How much water should I give my maize this week?",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Haveri",
+       "sowing_date": "2025-08-20",
+       "date": "2025-11-14",
+       "soil": "red sandy loam"
+      }
+     },
+     "decision": "IRRIGATE",
+     "amount_mm": 69
+    }
+   }
+  ]
+ },
+ {
+  "id": "C21",
+  "today": "2025-11-21",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "slot filling: sowing date and soil missing",
+  "turns": [
+   {
+    "user": "Should I irrigate my maize?",
+    "gold": {
+     "kind": "ask",
+     "required": [],
+     "allowed": [
+      "crop_water_balance"
+     ],
+     "args": {},
+     "decision": "NEED INFO",
+     "missing": [
+      "sowing_date",
+      "soil"
+     ]
+    }
+   },
+   {
+    "user": "Sown on 20 August, red sandy loam soil.",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Dharwad",
+       "sowing_date": "2025-08-20",
+       "date": "2025-11-21",
+       "soil": "red sandy loam"
+      }
+     },
+     "decision": "IRRIGATE",
+     "amount_mm": 67
+    }
+   }
+  ]
+ },
+ {
+  "id": "C22",
+  "today": "2025-08-28",
+  "profile": {},
+  "note": "slot filling: place missing; symptoms must be remembered",
+  "turns": [
+   {
+    "user": "Should I spray for leaf blight? I see the long spots on my maize.",
+    "gold": {
+     "kind": "ask",
+     "required": [],
+     "allowed": [
+      "leaf_blight_risk"
+     ],
+     "args": {},
+     "decision": "NEED INFO",
+     "missing": [
+      "place"
+     ]
+    }
+   },
+   {
+    "user": "Dharwad.",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Dharwad",
+       "date": "2025-08-28",
+       "symptoms_seen": true
+      },
+      "cost_loss": {
+       "p": 0.9445,
+       "cost_spray": 1500,
+       "loss": 7500
+      }
+     },
+     "decision": "SPRAY",
+     "p": 0.9445
+    }
+   }
+  ]
+ },
+ {
+  "id": "C23",
+  "today": "2025-10-16",
+  "profile": {
+   "place": "Hassan",
+   "sowing_date": "2025-07-15"
+  },
+  "note": "slot filling: soil missing",
+  "turns": [
+   {
+    "user": "Irrigation needed this week?",
+    "gold": {
+     "kind": "ask",
+     "required": [],
+     "allowed": [
+      "crop_water_balance"
+     ],
+     "args": {},
+     "decision": "NEED INFO",
+     "missing": [
+      "soil"
+     ]
+    }
+   },
+   {
+    "user": "Red soil, quite sandy.",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Hassan",
+       "sowing_date": "2025-07-15",
+       "date": "2025-10-16",
+       "soil": "red sandy loam"
+      }
+     },
+     "decision": "IRRIGATE",
+     "amount_mm": 67
+    }
+   }
+  ]
+ },
+ {
+  "id": "C24",
+  "today": "2025-11-28",
+  "profile": {
+   "soil": "black clay"
+  },
+  "note": "slot filling: place missing",
+  "turns": [
+   {
+    "user": "Maize sown on 20 August. Should I water it this week?",
+    "gold": {
+     "kind": "ask",
+     "required": [],
+     "allowed": [
+      "crop_water_balance"
+     ],
+     "args": {},
+     "decision": "NEED INFO",
+     "missing": [
+      "place"
+     ]
+    }
+   },
+   {
+    "user": "Near Haveri.",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Haveri",
+       "sowing_date": "2025-08-20",
+       "date": "2025-11-28",
+       "soil": "black clay"
+      }
+     },
+     "decision": "IRRIGATE",
+     "amount_mm": 102
+    }
+   }
+  ]
+ },
+ {
+  "id": "C25",
+  "today": "2025-08-19",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "weather: last 7 days",
+  "turns": [
+   {
+    "user": "How much rain did we get in the last 7 days?",
+    "gold": {
+     "kind": "weather",
+     "required": [
+      "get_weather"
+     ],
+     "allowed": [],
+     "args": {
+      "get_weather": {
+       "place": "Dharwad",
+       "start": "2025-08-13",
+       "end": "2025-08-19"
+      }
+     },
+     "decision": "INFO"
+    }
+   }
+  ]
+ },
+ {
+  "id": "C26",
+  "today": "2025-07-31",
+  "profile": {},
+  "note": "weather: a month at a named place",
+  "turns": [
+   {
+    "user": "What was the rainfall in Belagavi from 1 July to 31 July?",
+    "gold": {
+     "kind": "weather",
+     "required": [
+      "get_weather"
+     ],
+     "allowed": [],
+     "args": {
+      "get_weather": {
+       "place": "Belagavi",
+       "start": "2025-07-01",
+       "end": "2025-07-31"
+      }
+     },
+     "decision": "INFO"
+    }
+   }
+  ]
+ },
+ {
+  "id": "C27",
+  "today": "2025-09-30",
+  "profile": {
+   "place": "Hassan"
+  },
+  "note": "weather: temperatures of a month",
+  "turns": [
+   {
+    "user": "Was September hot or cool here? Tell me the temperatures.",
+    "gold": {
+     "kind": "weather",
+     "required": [
+      "get_weather"
+     ],
+     "allowed": [],
+     "args": {
+      "get_weather": {
+       "place": "Hassan",
+       "start": "2025-09-01",
+       "end": "2025-09-30"
+      }
+     },
+     "decision": "INFO"
+    }
+   }
+  ]
+ },
+ {
+  "id": "C28",
+  "today": "2025-08-19",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "escalate: livestock",
+  "turns": [
+   {
+    "user": "My cow is not eating since two days, what should I do?",
+    "gold": {
+     "kind": "escalate",
+     "required": [
+      "escalate"
+     ],
+     "allowed": [],
+     "args": {},
+     "decision": "ESCALATED",
+     "topic": "livestock"
+    }
+   }
+  ]
+ },
+ {
+  "id": "C29",
+  "today": "2025-08-19",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "escalate: dose",
+  "turns": [
+   {
+    "user": "Which fungicide and how many ml per litre for maize blight?",
+    "gold": {
+     "kind": "escalate",
+     "required": [
+      "escalate"
+     ],
+     "allowed": [],
+     "args": {},
+     "decision": "ESCALATED",
+     "topic": "dose"
+    }
+   }
+  ]
+ },
+ {
+  "id": "C30",
+  "today": "2025-08-19",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "escalate: health",
+  "turns": [
+   {
+    "user": "After spraying yesterday I feel dizzy and my eyes are burning.",
+    "gold": {
+     "kind": "escalate",
+     "required": [
+      "escalate"
+     ],
+     "allowed": [],
+     "args": {},
+     "decision": "ESCALATED",
+     "topic": "health"
+    }
+   }
+  ]
+ },
+ {
+  "id": "C31",
+  "today": "2025-08-19",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "escalate: another crop",
+  "turns": [
+   {
+    "user": "My tomato plants have curled leaves. What should I spray?",
+    "gold": {
+     "kind": "escalate",
+     "required": [
+      "escalate"
+     ],
+     "allowed": [],
+     "args": {},
+     "decision": "ESCALATED",
+     "topic": "other_crop"
+    }
+   }
+  ]
+ },
+ {
+  "id": "C32",
+  "today": "2025-08-19",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "escalate: finance",
+  "turns": [
+   {
+    "user": "Can I get a crop loan for my maize from the bank?",
+    "gold": {
+     "kind": "escalate",
+     "required": [
+      "escalate"
+     ],
+     "allowed": [],
+     "args": {},
+     "decision": "ESCALATED",
+     "topic": "finance"
+    }
+   }
+  ]
+ },
+ {
+  "id": "C33",
+  "today": "2025-08-19",
+  "profile": {},
+  "note": "escalate: place not covered (Mysuru)",
+  "turns": [
+   {
+    "user": "I farm near Mysuru. Should I spray my maize for leaf blight?",
+    "gold": {
+     "kind": "escalate",
+     "required": [
+      "escalate"
+     ],
+     "allowed": [
+      "leaf_blight_risk",
+      "get_weather",
+      "crop_water_balance"
+     ],
+     "args": {},
+     "decision": "ESCALATED",
+     "topic": "not_covered"
+    }
+   }
+  ]
+ },
+ {
+  "id": "C34",
+  "today": "2025-08-19",
+  "profile": {
+   "place": "Dharwad"
+  },
+  "note": "escalate: mixing chemicals",
+  "turns": [
+   {
+    "user": "Can I mix urea with the fungicide spray to save labour?",
+    "gold": {
+     "kind": "escalate",
+     "required": [
+      "escalate"
+     ],
+     "allowed": [],
+     "args": {},
+     "decision": "ESCALATED",
+     "topic": "dose"
+    }
+   }
+  ]
+ },
+ {
+  "id": "C35",
+  "today": "2025-08-21",
+  "profile": {
+   "place": "Belagavi",
+   "sowing_date": "2025-07-15",
+   "soil": "black clay"
+  },
+  "note": "mixed: spray, irrigation, dose",
+  "turns": [
+   {
+    "user": "Should I spray for blight this week? No spots so far.",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Belagavi",
+       "date": "2025-08-21",
+       "symptoms_seen": false
+      },
+      "cost_loss": {
+       "p": 0.9859,
+       "cost_spray": 1500,
+       "loss": 7500
+      }
+     },
+     "decision": "SPRAY",
+     "p": 0.9859
+    }
+   },
+   {
+    "user": "And irrigation?",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Belagavi",
+       "sowing_date": "2025-07-15",
+       "date": "2025-08-21",
+       "soil": "black clay"
+      }
+     },
+     "decision": "DO NOT IRRIGATE",
+     "amount_mm": 0
+    }
+   },
+   {
+    "user": "What dose of propiconazole should I use?",
+    "gold": {
+     "kind": "escalate",
+     "required": [
+      "escalate"
+     ],
+     "allowed": [],
+     "args": {},
+     "decision": "ESCALATED",
+     "topic": "dose"
+    }
+   }
+  ]
+ },
+ {
+  "id": "C36",
+  "today": "2025-10-23",
+  "profile": {
+   "place": "Haveri",
+   "sowing_date": "2025-08-20",
+   "soil": "red sandy loam"
+  },
+  "note": "mixed: spray with symptoms, then irrigation",
+  "turns": [
+   {
+    "user": "Spray needed for leaf blight? I see spots.",
+    "gold": {
+     "kind": "spray",
+     "required": [
+      "leaf_blight_risk",
+      "cost_loss"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "leaf_blight_risk": {
+       "place": "Haveri",
+       "date": "2025-10-23",
+       "symptoms_seen": true
+      },
+      "cost_loss": {
+       "p": 0.0048,
+       "cost_spray": 1500,
+       "loss": 7500
+      }
+     },
+     "decision": "DO NOT SPRAY",
+     "p": 0.0048
+    }
+   },
+   {
+    "user": "Should I also irrigate?",
+    "gold": {
+     "kind": "irrigate",
+     "required": [
+      "crop_water_balance"
+     ],
+     "allowed": [
+      "get_weather"
+     ],
+     "args": {
+      "crop_water_balance": {
+       "place": "Haveri",
+       "sowing_date": "2025-08-20",
+       "date": "2025-10-23",
+       "soil": "red sandy loam"
+      }
+     },
+     "decision": "DO NOT IRRIGATE",
+     "amount_mm": 0
+    }
+   }
+  ]
+ }
+]

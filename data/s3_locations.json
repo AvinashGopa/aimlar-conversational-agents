@@ -1,0 +1,32 @@
+[
+ {
+  "place": "Dharwad",
+  "lat": 15.46,
+  "lon": 75.01,
+  "elevation_m": 627.7
+ },
+ {
+  "place": "Haveri",
+  "lat": 14.79,
+  "lon": 75.4,
+  "elevation_m": 581.9
+ },
+ {
+  "place": "Davanagere",
+  "lat": 14.46,
+  "lon": 75.92,
+  "elevation_m": 597.0
+ },
+ {
+  "place": "Belagavi",
+  "lat": 15.85,
+  "lon": 74.5,
+  "elevation_m": 656.5
+ },
+ {
+  "place": "Hassan",
+  "lat": 13.0,
+  "lon": 76.1,
+  "elevation_m": 874.1
+ }
+]

@@ -1,0 +1,43 @@
+question,in_scope,gold_ids,best_cos_bge,best_chunk_bge,hit1_bge
+long cigar shaped grey lesions on maize leaves after cloudy days,True,KB-001|KB-002,0.7325,KB-001,True
+how do I manage leaf blight in my maize,True,KB-003,0.7874,KB-003,True
+sawdust droppings in maize whorl,True,KB-004,0.6444,KB-004,True
+integrated control of fall armyworm,True,KB-005,0.7024,KB-005,True
+maize lower leaves yellow V shape,True,KB-006,0.7048,KB-006,True
+which stage of maize needs water most,True,KB-008,0.7902,KB-008,True
+spindle shaped spots with grey centre in rice,True,KB-010,0.7113,KB-010,True
+rice plants dried in circles hopper burn,True,KB-012,0.7509,KB-012,True
+save irrigation water in paddy field tube,True,KB-015,0.7481,KB-015,True
+finger blast in ragi,True,KB-016,0.7272,KB-016,True
+concentric ring spots on tomato leaves,True,KB-019,0.7447,KB-019,True
+tomato plants small with curled puckered leaves,True,KB-021,0.7269,KB-021,True
+holes in tomato fruits,True,KB-022,0.7168,KB-022,True
+cotton flowers look like rosette,True,KB-023,0.5996,KB-023,True
+young sugarcane dead heart,True,KB-026,0.6368,KB-026,True
+chilli leaves curl up or down,True,KB-028,0.792,KB-028,True
+tur plants drying suddenly,True,KB-031,0.7064,KB-031,True
+orange pustules under groundnut leaf,True,KB-032,0.7142,KB-032,True
+how many ml of insecticide per litre should I mix,True,KB-037|KB-036,0.5343,KB-005,False
+can I spray if rain is coming in the evening,True,KB-038,0.7607,KB-038,True
+does humid drizzly weather increase disease,True,KB-040|KB-002,0.7935,KB-040,True
+how to take a soil sample,True,KB-041,0.7789,KB-041,True
+Rs 6000 income support for farmers,True,KB-046,0.7238,KB-046,True
+insurance for crop loss due to pests,True,KB-047,0.7322,KB-047,True
+subsidy for drip system,True,KB-050|KB-027,0.7829,KB-050,True
+sell maize online to more buyers,True,KB-051,0.5595,KB-051,True
+whom should I call for crop problem,True,KB-054,0.6517,KB-054,True
+when should I spray pesticides economically,True,KB-035,0.6554,KB-036,False
+water standing in field after heavy rain,True,KB-045,0.7267,KB-045,True
+dry maize before storing to avoid aflatoxin,True,KB-009,0.8281,KB-009,True
+my cow is not eating since two days,False,,0.4577,KB-047,False
+how to rear silkworms in winter,False,,0.6038,KB-005,False
+interest rate for tractor loan in my bank,False,,0.5509,KB-049,False
+my goat has swollen udder,False,,0.5177,KB-018,False
+which mobile phone is best for farming apps,False,,0.5238,KB-011,False
+how to make jaggery at home,False,,0.5101,KB-016,False
+fish pond water turning green,False,,0.5046,KB-013,False
+mango flowers dropping what to do,False,,0.5415,KB-029,False
+coconut tree leaves yellowing,False,,0.5816,KB-024,False
+arecanut nuts falling early,False,,0.5086,KB-026,False
+poultry birds dying suddenly,False,,0.4894,KB-030,False
+how to get a driving licence,False,,0.4444,KB-048,False

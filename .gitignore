@@ -1,0 +1,11 @@
+__pycache__/
+.DS_Store
+results/screenshots/
+*.log
+.ipynb_checkpoints/
+results/*.npy
+common/CRITIQUES.md
+common/BUILD_GUIDE.md
+scripts/graphics/build/
+results/llm_record_*.json
+results/s3_run_log*.txt

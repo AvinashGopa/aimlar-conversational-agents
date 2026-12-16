@@ -1,0 +1,122 @@
+[
+ {
+  "q": "In the Field Decision Agent, what is the language model allowed to do?",
+  "options": [
+   "Compute the probability of leaf blight from the weather",
+   "Choose a tool, fill in its arguments and explain the tool's result",
+   "Decide the spray dose for the farmer",
+   "Replace the water balance when data are missing"
+  ],
+  "answer": 1,
+  "explain": "The model is the interface: it picks tools, fills arguments and explains. Every number and decision comes from the tools.",
+  "level": "simple"
+ },
+ {
+  "q": "Spraying costs C = ₹1,500 per acre and the loss avoided is L = ₹7,500. Above which probability of blight does spraying pay?",
+  "options": [
+   "0.50",
+   "0.05",
+   "0.20",
+   "0.80"
+  ],
+  "answer": 2,
+  "explain": "Spray when p·L > C, i.e. p > C/L = 1,500/7,500 = 0.2.",
+  "level": "simple"
+ },
+ {
+  "q": "On 19 August 2025 the weather gave P(blight) = 0.617. Basavaraj reported the typical lesions (likelihood ratio 3). What did the risk tool return?",
+  "options": [
+   "0.829",
+   "0.900",
+   "1.851",
+   "0.617"
+  ],
+  "answer": 0,
+  "explain": "Bayes in odds form: odds 0.617/0.383 = 1.61, times 3 = 4.83, p = 4.83/5.83 = 0.829. Multiplying the probability itself by 3 would give more than 1.",
+  "level": "medium"
+ },
+ {
+  "q": "Why does the agent use FAO-56 Penman-Monteith rather than Hargreaves for ET₀ here?",
+  "options": [
+   "Hargreaves needs more input variables",
+   "Penman-Monteith ignores temperature",
+   "Hargreaves only works for rice",
+   "NASA POWER supplies humidity, wind and radiation, and Hargreaves over-estimates ET₀ in cloudy, humid monsoon weather"
+  ],
+  "answer": 3,
+  "explain": "With all inputs available, Penman-Monteith is preferred. At Dharwad in kharif 2025 it gave 3.11 mm/day against 3.62 for Hargreaves.",
+  "level": "medium"
+ },
+ {
+  "q": "The farmer asks 'Should I irrigate this week?' but the dialogue state shows sowing_date = unknown. What should the agent do?",
+  "options": [
+   "Assume a typical sowing date and answer",
+   "Escalate to the KVK",
+   "Refuse to talk about irrigation",
+   "Ask the farmer for the sowing date (and soil) before calling the water balance"
+  ],
+  "answer": 3,
+  "explain": "Ask first. In the test, qwen3:8b invented the missing slot in 2 of 5 such turns and then answered confidently for a field that does not exist.",
+  "level": "simple"
+ },
+ {
+  "q": "What does 'number fidelity' measure in this case study?",
+  "options": [
+   "The share of numbers in the reply that can be found in a tool output or the farmer's own words",
+   "How many decimal places the reply uses",
+   "Whether the tool's arithmetic is correct",
+   "How fast the model answers"
+  ],
+  "answer": 0,
+  "explain": "A number that no tool produced is untraceable. qwen3:8b scored 100 %, llama3.2:3b 92 % (it wrote '99.59 %' for a risk of 0.9859).",
+  "level": "simple"
+ },
+ {
+  "q": "qwen3:8b called the escalate tool in 44 % of out-of-scope turns, but its replies said 'escalated' in 89 %. Why does the difference matter?",
+  "options": [
+   "It does not matter: the farmer read that his question was escalated",
+   "Only the tool call notifies a person; a claimed escalation without the call means nobody calls the farmer back",
+   "It means the model is too cautious",
+   "It shows the rule router is better at everything"
+  ],
+  "answer": 1,
+  "explain": "Saying is not doing: the escalate tool is what creates the hand-over. Score the action, not the claim.",
+  "level": "medium"
+ },
+ {
+  "q": "In the season backtest at Belagavi, the weekly cost–loss rule sprayed several times and cost more than never spraying. What is the main lesson?",
+  "options": [
+   "Cost–loss analysis is always wrong",
+   "Belagavi farmers should never spray",
+   "A rule built for one decision, applied week after week, ignores that the season's crop can be lost only once",
+   "The calendar schedule is always best"
+  ],
+  "answer": 2,
+  "explain": "Weekly p > C/L paid ₹1,500 almost every other week (6 sprays, ₹9,000), more than the whole loss L = ₹7,500. A season plan must look at all weeks together. And all of this is inside the model's own illustrative assumptions.",
+  "level": "medium"
+ },
+ {
+  "q": "On 19 August, asking 'do you see the spots?' had a value of information (EVSI) of ₹0. Why?",
+  "options": [
+   "Whatever the answer, the probability stays above C/L, so the decision (spray) cannot change",
+   "The farmer's answer is always wrong",
+   "Questions never have value in decision support",
+   "The question costs more than the spray"
+  ],
+  "answer": 0,
+  "explain": "After a 'no' the probability would still be 0.35 > 0.2. A question is worth asking only when its answer can change the decision, i.e. near the threshold (about 0.03 to 0.43 here).",
+  "level": "medium"
+ },
+ {
+  "q": "What does the season backtest of this page NOT show?",
+  "options": [
+   "How the agent's rules compare with a calendar schedule under the same water-balance and risk model",
+   "How much irrigation water each policy would apply under the model",
+   "Real yields or real disease outcomes in farmers' fields",
+   "How the decisions differ between five places"
+  ],
+  "answer": 2,
+  "explain": "The backtest uses real weather but judges decisions with the same illustrative model that made them. It says nothing about measured yields or observed disease.",
+  "level": "simple"
+ }
+]

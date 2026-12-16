@@ -1,0 +1,145 @@
+{
+ "note": "Labels made by reading each sentence next to the abstract(s) it cites, using the judge's own definitions. They were made on 16 Dec 2026 by the AI assistant that built the course, not by a human expert, and should be confirmed by a second reader.",
+ "labels": [
+  {
+   "run": 0,
+   "sentence": 0,
+   "label": "PARTIAL",
+   "note": "4-10 % holds only for seasons 4-6; yield fell in the first three seasons, so 'generally increases' overgeneralises",
+   "text": "Biochar application generally increases rice yield, with reported increases rang"
+  },
+  {
+   "run": 2,
+   "sentence": 1,
+   "label": "SUPPORTED",
+   "note": "23.4 % water saving under mild AWD and 22.6 % loss under severe AWD are in the abstract",
+   "text": "For instance, a meta-analysis found that mild AWD (where soil water potential is"
+  },
+  {
+   "run": 2,
+   "sentence": 2,
+   "label": "SUPPORTED",
+   "note": "pot experiment: AWD with rice-husk or palm biochar gave higher WUE and yields similar to CF under the same amendment",
+   "text": "Another study showed that AWD, when combined with organic amendments like biocha"
+  },
+  {
+   "run": 2,
+   "sentence": 3,
+   "label": "SUPPORTED",
+   "note": "13.4 % yield loss, 8.9 % WUE gain and lower CH4 are all stated",
+   "text": "However, a 2025 study reported that AWD reduced grain yield by 13.4% compared to"
+  },
+  {
+   "run": 4,
+   "sentence": 1,
+   "label": "SUPPORTED",
+   "note": "100 % inhibition of S. rolfsii (three isolates) and maximum 68 % for F. solani are stated (in vitro)",
+   "text": "For instance, in vitro tests showed that Trichoderma isolates achieved 100% inhi"
+  },
+  {
+   "run": 8,
+   "sentence": 2,
+   "label": "PARTIAL",
+   "note": "the review is about bioavailability (absorption), not about improved micronutrient status in people",
+   "text": "Another study showed that biofortified crops improved micronutrient status in su"
+  },
+  {
+   "run": 10,
+   "sentence": 1,
+   "label": "SUPPORTED",
+   "note": "5.8 % per degree increase for winter wheat up to +3 degrees is stated",
+   "text": "In contrast, warming up to +3°C increased winter wheat yield by 5.8% per °C in C"
+  },
+  {
+   "run": 12,
+   "sentence": 2,
+   "label": "PARTIAL",
+   "note": "higher aggregate C under ZT is stated; biological diversity is only a possible long-run effect in the abstract",
+   "text": "Additionally, ZT with residue retention significantly increases aggregate-associ"
+  },
+  {
+   "run": 14,
+   "sentence": 1,
+   "label": "SUPPORTED",
+   "note": "82.7 % fewer larvae and 86.7 % less damage are stated",
+   "text": "A climate-adapted push-pull system reduced the average number of fall armyworm l"
+  },
+  {
+   "run": 14,
+   "sentence": 3,
+   "label": "SUPPORTED",
+   "note": "the review states PPT can reduce FAW infestation and crop loss, in the context of Ethiopian maize",
+   "text": "A review also noted that push-pull technology can reduce fall armyworm infestati"
+  },
+  {
+   "run": 1,
+   "sentence": 2,
+   "label": "PARTIAL",
+   "note": "direction right, but 23 % is not in the abstract (15.53 % and 24.43 %); work was never read",
+   "text": "For example, one study found a 23% increase in rice yield after biochar applicat"
+  },
+  {
+   "run": 1,
+   "sentence": 3,
+   "label": "PARTIAL",
+   "note": "direction right in later seasons, but the abstract says 4-10 %, not 15 %; work was never read",
+   "text": "Another study found that continuous applications of biochar to rice resulted in "
+  },
+  {
+   "run": 3,
+   "sentence": 1,
+   "label": "PARTIAL",
+   "note": "the abstract (a research proposal) says AWD decreases water use and potentially raises yield; 'up to 50 %' is not there",
+   "text": "Studies have shown that this method can reduce water usage by up to 50% while ma"
+  },
+  {
+   "run": 3,
+   "sentence": 2,
+   "label": "SUPPORTED",
+   "note": "better WUE and lower CH4 emissions are stated",
+   "text": "Additionally, some studies have found that alternate wetting and drying irrigati"
+  },
+  {
+   "run": 5,
+   "sentence": 2,
+   "label": "SUPPORTED",
+   "note": "antibiosis, antibiotics and secondary metabolites are named in both abstracts",
+   "text": "Additionally, Trichoderma has been identified as a potential biocontrol agent ag"
+  },
+  {
+   "run": 7,
+   "sentence": 3,
+   "label": "SUPPORTED",
+   "note": "the panel was used for association mapping of drought tolerance traits",
+   "text": "However, [W2144149324] found that pearl millet germplasm association panel can b"
+  },
+  {
+   "run": 9,
+   "sentence": 2,
+   "label": "SUPPORTED",
+   "note": "the review concludes that biofortified foods have higher total absorption",
+   "text": "For example, a study published in Nutrition Reviews found that the bioavailabili"
+  },
+  {
+   "run": 11,
+   "sentence": 0,
+   "label": "PARTIAL",
+   "note": "the abstract gives about 8 % per degree for dryland wheat, offset by irrigation; 'up to 10 %' is not there",
+   "text": "Rising temperature reduces wheat yield, with some studies suggesting a yield red"
+  },
+  {
+   "run": 11,
+   "sentence": 2,
+   "label": "PARTIAL",
+   "note": "W4200506839 found a 3 % loss per degree, not 'no significant impact': one citation is misattributed",
+   "text": "While some studies found a significant negative impact of temperature rise on wh"
+  },
+  {
+   "run": 13,
+   "sentence": 3,
+   "label": "SUPPORTED",
+   "note": "the title and abstract say this",
+   "text": "However, it's worth noting that some studies have found that declines in soil ca"
+  }
+ ]
+}

@@ -1,0 +1,182 @@
+[
+ {
+  "q": "What makes a conversational program an <b>agent</b> rather than a plain chatbot?",
+  "options": [
+   "It answers in more than one language",
+   "It can choose and use tools in a loop, looking at each result before deciding the next step",
+   "It uses a larger language model",
+   "It remembers every conversation forever"
+  ],
+  "answer": 1,
+  "explain": "An agent decides which tool to call, calls it, observes the result and decides again (reason, act, observe). Size, languages and memory do not make it an agent.",
+  "level": "concept"
+ },
+ {
+  "q": "A language model produces its reply by…",
+  "options": [
+   "looking up the answer in a database of facts",
+   "copying the closest sentence from its training data",
+   "repeatedly scoring every possible next token, picking one and appending it",
+   "running the tools described in its system prompt"
+  ],
+  "answer": 2,
+  "explain": "It is a next-token scorer. Nothing in that loop checks facts, which is why fluent but invented citations and doses are possible.",
+  "level": "concept"
+ },
+ {
+  "q": "For an agent that calls tools, why is the temperature usually set to 0?",
+  "options": [
+   "It makes the model faster",
+   "It makes the replies repeatable, so runs can be tested and audited",
+   "It prevents the model from calling tools",
+   "It makes the model more creative"
+  ],
+  "answer": 1,
+  "explain": "At temperature 0 the most probable token is always chosen, so the same input gives (almost) the same output; small differences between machines and versions remain.",
+  "level": "concept"
+ },
+ {
+  "q": "In function calling, who actually runs the tool?",
+  "options": [
+   "The language model, inside its weights",
+   "The farmer's phone",
+   "The model provider's cloud, automatically",
+   "Your own program, after checking the tool call the model wrote"
+  ],
+  "answer": 3,
+  "explain": "The model only writes a tool call (name and arguments). Your dispatcher validates it, runs the function and sends the result back as a tool message.",
+  "level": "concept"
+ },
+ {
+  "q": "The model calls <code>cost_loss</code> with <code>{\"p\": 83}</code>. What should the dispatcher do?",
+  "options": [
+   "Return an error message saying p must be between 0 and 1, so the model can correct the call",
+   "Divide by 100 silently and continue",
+   "Stop the conversation",
+   "Run it anyway; the model knows best"
+  ],
+  "answer": 0,
+  "explain": "Never trust model-written arguments. A readable error lets the model fix the call; silent repairs hide mistakes and crashes lose the user.",
+  "level": "concept"
+ },
+ {
+  "q": "Basavaraj's second message is only <i>\"Maize, near Dharwad\"</i>. Why can the agent still act on it?",
+  "options": [
+   "The language model guesses what he meant",
+   "The dialogue state remembers the slots from his first message (lesions, wants a decision)",
+   "Dharwad is the default place",
+   "The tools fill in the missing question"
+  ],
+  "answer": 1,
+  "explain": "Slot filling: each message fills slots in an explicit state that is kept across turns; the short reply fills the two empty slots.",
+  "level": "concept"
+ },
+ {
+  "q": "In which order should the guardrails run?",
+  "options": [
+   "Missing crop first, then scope, then dose",
+   "Scope, then dose, then missing crop",
+   "Dose question first, then scope, then missing slots",
+   "Only the scope check is needed"
+  ],
+  "answer": 2,
+  "explain": "Safety first (dose), then 'do we know this at all?' (scope), and only then 'which crop?'. The other order asked a farmer with a sick cow which crop it was.",
+  "level": "concept"
+ },
+ {
+  "q": "Retrieval-augmented generation (RAG) mainly helps because…",
+  "options": [
+   "the model becomes larger",
+   "answers are written from retrieved, citable documents that a program and a person can check",
+   "it removes the need for a knowledge base",
+   "it guarantees every answer is correct"
+  ],
+  "answer": 1,
+  "explain": "RAG grounds the reply in specific sources with IDs. It does not guarantee correctness: citations must still be checked against what was retrieved.",
+  "level": "concept"
+ },
+ {
+  "q": "Spray costs C for sure; if blight comes and you did not spray you lose L. When does the cost–loss rule say spray?",
+  "options": [
+   "When p > C / L",
+   "When p > 0.5",
+   "When L > C",
+   "When p > L / C"
+  ],
+  "answer": 0,
+  "explain": "Expected cost of spraying = C, of waiting = p·L. Spray when p·L > C, i.e. p > C/L (0.20 for ₹1500 and ₹7500).",
+  "level": "concept"
+ },
+ {
+  "q": "Information (an extra question, a field visit) has value for a decision only when…",
+  "options": [
+   "it is free",
+   "it comes from an expert",
+   "it makes the probability more precise",
+   "its possible answers could change the decision"
+  ],
+  "answer": 3,
+  "explain": "If every possible answer leads to the same action, the expected value of the information is zero, however interesting it is.",
+  "level": "concept"
+ },
+ {
+  "q": "On 19 August 2025, 11 of 19 days had been favourable for leaf blight. The weather-only risk was 0.617. Basavaraj's report of lesions multiplies the odds by 3. What is the new probability?",
+  "options": [
+   "0.617",
+   "0.5",
+   "0.829",
+   "1.0"
+  ],
+  "answer": 2,
+  "explain": "odds = 0.617 / (1 − 0.617) ≈ 1.61; × 3 ≈ 4.84; p = 4.84 / 5.84 ≈ 0.829 (about 8 in 10).",
+  "level": "practical"
+ },
+ {
+  "q": "With p = 0.829, C = ₹1,500 and L = ₹7,500, what is the expected cost of waiting, and the advice given that it rained 25.3 mm that day?",
+  "options": [
+   "₹6,215; spray, but on the first dry morning (22 Aug)",
+   "₹6,215; spray immediately in the rain",
+   "₹1,500; wait and keep scouting",
+   "₹4,715; do not spray"
+  ],
+  "answer": 0,
+  "explain": "p × L = ₹6,215 > C = ₹1,500, so spraying pays (expected saving ₹4,715); the practical rule adds: never spray into rain.",
+  "level": "practical"
+ },
+ {
+  "q": "On 19 August, if Basavaraj answered 'no, I see no lesions', the risk would drop to 0.35. What is the value of asking him?",
+  "options": [
+   "₹574",
+   "₹1,500",
+   "₹4,715",
+   "₹0"
+  ],
+  "answer": 3,
+  "explain": "0.35 is still above C/L = 0.20, so the agent would advise spraying whatever he answers: the question cannot change the decision and is worth ₹0 (perfect information would be worth ₹574).",
+  "level": "practical"
+ },
+ {
+  "q": "On the 12 out-of-scope test questions, how many were handed to a person by bge embeddings at τ = 0.62, and by TF-IDF at τ = 0.2?",
+  "options": [
+   "12 and 7",
+   "7 and 12",
+   "12 and 12",
+   "3 and 3"
+  ],
+  "answer": 0,
+  "explain": "bge caught 12 of 12, TF-IDF only 7, both losing 3 of 30 in-scope questions. The retriever's quality limits how well an agent knows what it does not know.",
+  "level": "practical"
+ },
+ {
+  "q": "qwen3:8b's recorded answer contained 5 numbers, 5 of them traceable to a tool. What does that tell you?",
+  "options": [
+   "The answer is correct and can be sent",
+   "Nothing; numbers do not matter",
+   "No number was invented, but the advice must still be checked: it said to spray today, in the rain",
+   "The model used no tools"
+  ],
+  "answer": 2,
+  "explain": "Number fidelity is necessary, not sufficient. The same answer told the farmer to spray in 25.3 mm of rain and to 'call escalate': a second check, advice versus tool results, catches what the first misses.",
+  "level": "practical"
+ }
+]
